@@ -39,10 +39,9 @@ export function AbstractModal({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      // Deliberately NOT .glass-card. A translucent, blurred surface let the charts and
-      // filter rail show through the abstract text and made it hard to read; a modal is one
-      // of the few places the design system's glass has to give way to a solid fill.
-      className="m-auto max-h-[80vh] w-[min(52rem,92vw)] rounded-xl border border-border bg-card p-0 text-foreground shadow-(--shadow) backdrop:bg-black/70"
+      // An opaque page-colored surface, so nothing behind the dialog shows through the
+      // abstract text.
+      className="m-auto max-h-[80vh] w-[min(52rem,92vw)] rounded-xl border border-border bg-background p-0 text-foreground shadow-(--shadow) backdrop:bg-black/70"
     >
       {view ? (
         <div className="flex max-h-[80vh] flex-col">
@@ -78,14 +77,14 @@ export function AbstractModal({
               href={view.url}
               target="_blank"
               rel="noreferrer"
-              className="focus-ring text-sm text-link underline underline-offset-2"
+              className="text-sm text-link underline underline-offset-2"
             >
               Open publication ↗
             </a>
             <button
               type="button"
               onClick={onClose}
-              className="focus-ring btn-ghost rounded-md px-3 py-1.5 text-sm"
+              className="btn-ghost rounded-md px-3 py-1.5 text-sm"
             >
               Close
             </button>

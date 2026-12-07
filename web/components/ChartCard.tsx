@@ -43,6 +43,11 @@ export function MODEBAR_STYLE(colors: ChartColors): Partial<Layout>['modebar'] {
   };
 }
 
+/** The page's font (Lato) for chart text, which Plotly would otherwise draw in its own default. */
+export function pageFont(): string | undefined {
+  return typeof document === 'undefined' ? undefined : getComputedStyle(document.body).fontFamily;
+}
+
 export function ChartCard({
   title,
   subtitle,
@@ -58,7 +63,7 @@ export function ChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="glass-card rounded-xl p-5" aria-label={title}>
+    <section className="card rounded-xl p-5" aria-label={title}>
       {/* h2, not h3: the page's only h1 is the site title, so a chart heading at h3 would
           skip a level. */}
       <h2 className="text-center text-base font-semibold">{title}</h2>

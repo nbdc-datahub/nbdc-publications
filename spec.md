@@ -348,23 +348,26 @@ Source column order and header names MUST match the study CSVs byte-for-byte aft
 
 ## 5. Design
 
-Reuses the `abcd-ror` design system (`/home/lz/Desktop/lz100/website/abcd-ror/web`) so the
-two NBDC sites read as one family:
+Follows the DSM design guide (`DSMthemes`) with its **`nbdc` brand** (`inst/brands/nbdc.yml`
+over `_shared.yml`). `abcd-ror` follows the same guide with the `abcd` brand, so the two sites
+share one structure:
 
-- Tailwind v4 with `@theme inline` tokens; the `:root` / `.dark` token block from
-  `abcd-ror/web/app/globals.css` (near-black `#08090c` dark surface, `--border`, `--muted`,
-  `--shadow`), except the accents: teal from this site's logo (`#50abb1`), deepened in light
-  mode for contrast (`--accent` `#2a8389`, `--link` `#135e63`).
-- `.glass-card`, `.gradient-text`, `.btn-primary`, `.focus-ring` utilities; the fixed
-  ambient radial-gradient `body::before` aura.
-- Geist via `next/font/local` (the `geist` package) — no runtime CDN font.
+- Tailwind v4 with `@theme inline` tokens; `:root` / `.dark` hold the brand's tokens: white
+  pages, teal fill and links `#087B76`, navy headings `#0C2F4D`; Nord dark mode (`#2E3440`
+  page, `#3FB1AB` fill, `#7FD3CE` text). The dark tokens apply on screen only, so print always
+  gets the light ones.
+- `.card`, `.gradient-text`, `.btn-primary`, `.btn-ghost` utilities. Gradients run from the
+  fill to a second brand color (light: the NBDC logo navy `#254290`; dark: `#7FD3CE`); the
+  fixed ambient radial-gradient `body::before` aura stays within the guide's tint strength.
+- Lato and Roboto Mono via `next/font/google`, downloaded at build — no runtime CDN font.
 - `next-themes` class-strategy dark mode with the same `ThemeToggle`.
-- `fadeUp` / `fadeIn` entrance animations, all disabled under `prefers-reduced-motion`.
 - Plotly traces MUST read their colors from the CSS tokens and re-render on theme change,
-  so charts are legible in both themes.
+  so charts are legible in both themes; chart text uses the page font.
 
-Accessibility: keyboard-operable filters, table and modal; visible focus rings; the year
-slider has a labeled numeric fallback; charts carry a text summary for screen readers;
+Accessibility (the design guide's rules, WCAG 2.1 AA): text ≥ 4.5:1 (every gradient stop
+too) and focus ring, input borders and slider thumbs ≥ 3:1, in both modes; every focusable
+element shows a 2px solid ring in the brand text color; keyboard-operable filters, table and
+modal; no sideways scroll at 320px; the year slider has a labeled numeric fallback; charts carry a text summary for screen readers;
 color is never the sole carrier of the selected/unselected distinction in the domain chart.
 Each study checkbox is labelled with the study's full name for screen readers.
 

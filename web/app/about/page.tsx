@@ -114,7 +114,7 @@ export default function About() {
                 <a
                   href={documentationPath(study.id)}
                   download
-                  className="focus-ring text-link underline underline-offset-2"
+                  className="text-link underline underline-offset-2"
                 >
                   {study.label} data documentation (PDF)
                 </a>
@@ -123,10 +123,7 @@ export default function About() {
         </ul>
       </section>
 
-      <Link
-        href="/"
-        className="focus-ring inline-block text-sm text-link underline underline-offset-2"
-      >
+      <Link href="/" className="inline-block text-sm text-link underline underline-offset-2">
         ← Back to the catalog
       </Link>
     </article>

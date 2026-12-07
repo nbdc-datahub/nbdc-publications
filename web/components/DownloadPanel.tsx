@@ -71,7 +71,7 @@ export function DownloadPanel({
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="focus-ring btn-primary rounded-lg px-3 py-2 text-sm"
+          className="btn-primary rounded-lg px-3 py-2 text-sm"
           disabled={busy !== null}
           onClick={() =>
             run(
@@ -85,7 +85,7 @@ export function DownloadPanel({
 
         <button
           type="button"
-          className="focus-ring btn-ghost rounded-lg px-3 py-2 text-sm"
+          className="btn-ghost rounded-lg px-3 py-2 text-sm"
           disabled={busy !== null}
           onClick={() =>
             run(
@@ -100,7 +100,7 @@ export function DownloadPanel({
         {selectedCount > 0 ? (
           <button
             type="button"
-            className="focus-ring btn-ghost rounded-lg px-3 py-2 text-sm"
+            className="btn-ghost rounded-lg px-3 py-2 text-sm"
             disabled={busy !== null}
             onClick={() => run('selected', selectedRowIndexes(filtered, selection))}
           >
@@ -112,7 +112,7 @@ export function DownloadPanel({
         <a
           href={UNFILTERED_PATH(index.lastUpdated)}
           download
-          className="focus-ring btn-ghost rounded-lg px-3 py-2 text-sm"
+          className="btn-ghost rounded-lg px-3 py-2 text-sm"
         >
           Download Unfiltered Data ({index.rowCount.toLocaleString()})
         </a>
@@ -123,7 +123,7 @@ export function DownloadPanel({
             key={study}
             href={documentationPath(study)}
             download
-            className="focus-ring btn-ghost rounded-lg px-3 py-2 text-sm"
+            className="btn-ghost rounded-lg px-3 py-2 text-sm"
           >
             {studyLabel(study)} Documentation (PDF)
           </a>
@@ -140,7 +140,7 @@ export function DownloadPanel({
           {selectedCount.toLocaleString()} row{selectedCount === 1 ? '' : 's'} selected{' '}
           <button
             type="button"
-            className="focus-ring text-link underline underline-offset-2"
+            className="text-link underline underline-offset-2"
             onClick={onClearSelection}
           >
             Clear selections

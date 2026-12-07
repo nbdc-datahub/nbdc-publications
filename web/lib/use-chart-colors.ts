@@ -12,7 +12,8 @@ import { useEffect, useState } from 'react';
 
 export interface ChartColors {
   accent: string;
-  accent2: string;
+  /** Text on an accent-colored mark. */
+  onAccent: string;
   unselected: string;
   foreground: string;
   muted: string;
@@ -20,17 +21,17 @@ export interface ChartColors {
 }
 
 const FALLBACK: ChartColors = {
-  accent: '#2a8389',
-  accent2: '#1d6b70',
+  accent: '#087b76',
+  onAccent: '#ffffff',
   unselected: '#cbd5e1',
-  foreground: '#0b0c0f',
-  muted: '#64748b',
-  grid: '#e2e8f0',
+  foreground: '#2b2d42',
+  muted: '#6a6c87',
+  grid: '#e1e1e6',
 };
 
 const TOKENS: Record<keyof ChartColors, string> = {
   accent: '--accent',
-  accent2: '--accent-2',
+  onAccent: '--on-accent',
   unselected: '--chart-unselected',
   foreground: '--foreground',
   muted: '--muted',

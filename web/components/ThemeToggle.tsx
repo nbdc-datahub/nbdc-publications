@@ -14,7 +14,7 @@ export function ThemeToggle() {
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={mounted ? `Switch to ${isDark ? 'light' : 'dark'} theme` : 'Toggle theme'}
-      className="focus-ring rounded-md border border-border px-2 py-1 text-sm hover:bg-card"
+      className="rounded-md border border-border px-2 py-1 text-sm hover:bg-tint-hover"
     >
       {/* A stable glyph until mounted, so the server and client markup agree. */}
       <span aria-hidden>{mounted ? (isDark ? '☀' : '☾') : '◐'}</span>

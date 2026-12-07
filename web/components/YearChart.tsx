@@ -4,7 +4,7 @@ import type { PubRow } from '../lib/data';
 import { yearCounts } from '../lib/filter';
 import { hidePlotGraphicsFromAt } from '../lib/plot-a11y';
 import { useChartColors } from '../lib/use-chart-colors';
-import { ChartCard, MODEBAR_STYLE, PLOT_CONFIG, Plot } from './ChartCard';
+import { ChartCard, MODEBAR_STYLE, PLOT_CONFIG, Plot, pageFont } from './ChartCard';
 
 export function YearChart({ rows }: { rows: readonly PubRow[] }) {
   const colors = useChartColors();
@@ -21,7 +21,15 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
         .join('; ')}.`
     : 'No publications match the current filters.';
 
-  const segment = (key: 'yes' | 'no', name: string, color: string, pattern: string) => ({
+  // Each segment names its label ink, so the counts inside the bars keep 4.5:1 on the bar color
+  // (Plotly's automatic pick falls short on the dark-mode teal).
+  const segment = (
+    key: 'yes' | 'no',
+    name: string,
+    color: string,
+    pattern: string,
+    ink: string,
+  ) => ({
     type: 'bar' as const,
     name,
     x: years,
@@ -29,6 +37,7 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
     text: counts.map((c) => (c[key] > 0 ? String(c[key]) : '')),
     textposition: 'inside' as const,
     insidetextanchor: 'middle' as const,
+    insidetextfont: { color: ink },
     hovertemplate: `%{x}: %{y} ${name}<extra></extra>`,
     marker: {
       color,
@@ -40,8 +49,8 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
     <ChartCard title="Publications by Year" summary={summary} empty={counts.length === 0}>
       <Plot
         data={[
-          segment('yes', 'Study member author', colors.accent, ''),
-          segment('no', 'No study member author', colors.unselected, '/'),
+          segment('yes', 'Study member author', colors.accent, '', colors.onAccent),
+          segment('no', 'No study member author', colors.unselected, '/', colors.foreground),
         ]}
         layout={{
           height: 400,
@@ -50,7 +59,7 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
           margin: { l: 56, r: 16, t: 34, b: 44 },
           paper_bgcolor: 'rgba(0,0,0,0)',
           plot_bgcolor: 'rgba(0,0,0,0)',
-          font: { color: colors.foreground, size: 13 },
+          font: { color: colors.foreground, size: 13, family: pageFont() },
           xaxis: { title: { text: 'Publication Year' }, type: 'category' },
           yaxis: {
             title: { text: 'Number of Publications' },

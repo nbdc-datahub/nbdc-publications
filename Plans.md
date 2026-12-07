@@ -185,3 +185,13 @@ became NBDC-wide; this closes that gap. `nbdc-datahub/abcd-publications` →
 | Task | Content | DoD | Depends | Status |
 |------|---------|-----|---------|--------|
 | 10.1 | Rename the repo on GitHub and locally, and retire the old name from every place that names *this* repository: npm package names and both lockfiles, the README clone command, the spec `Repo:` line, and the project-page base-path examples. Leave the two names that are **not** this repo alone — the retired Shiny app at `abcd-study.shinyapps.io/abcd-publications` and the historical `software.nbdc-datahub.org/abcd-publications/` path. Also correct the stale README claim that `NEXT_PUBLIC_BASE_PATH=/abcd-publications` reproduces the deployed URL — production has served from the domain root since Phase 8 [tdd:skip:rename-and-docs] | `gh repo view nbdc-datahub/nbdc-publications` resolves; `git remote -v` points at the new name; `npm ci` succeeds against both renamed lockfiles; all five quality gates pass; the deploy runs green under the new name and `pubs.nbdc-datahub.org` still serves with its custom domain intact; no occurrence of `abcd-publications` remains except the two historical URLs; the local directory is `nbdc-publications` | Phase 9 | cc:done [70a40a8] |
+
+## Phase 11: DSM design guide (`nbdc` brand) and accessibility
+
+Requested 2026-12-07: follow the DSM design guide (`DSMthemes`) with its `nbdc` brand and its
+accessibility rules, and keep the gradient accents in the brand's colors. Spec delta: §5 Design.
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 11.1 | Brand tokens in `globals.css` from `nbdc.yml` + `_shared.yml` (light and Nord dark; dark on screen only, so print is always light); Lato + Roboto Mono via `next/font/google` (drop `geist`); gradients from the fill to `--accent-2` (NBDC logo navy `#254290` / `#7FD3CE`); solid cards; the page font in both charts [tdd:skip:css-only] | Both modes use the guide's tokens; every gradient stop ≥ 4.5:1 as text and under the button label; no runtime font request | - | cc:done |
+| 11.2 | Accessibility per the guide: 2px solid focus ring in the brand text color everywhere (replaces `.focus-ring`; the slider rings the focused thumb); input borders in the muted ink; table header on the subtle background; the year chart's in-bar counts in an ink with 4.5:1 on their bar; the HBCD notice becomes a named landmark [tdd:skip:a11y-audit] | Org audit (`dsm-gha-a11y_check`, run locally, since the org's workflow cannot run from this org): 0 findings on 5 pages × 2 modes; axe on the loaded dashboard: 0 violations in both modes; no sideways scroll at 320px | 11.1 | cc:done |

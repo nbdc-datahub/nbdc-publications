@@ -96,7 +96,7 @@ export function Dashboard() {
 
   if (loadError) {
     return (
-      <div role="alert" className="glass-card rounded-xl p-6">
+      <div role="alert" className="card rounded-xl p-6">
         <h2 className="text-base font-semibold">The publication data could not be loaded</h2>
         <p className="mt-2 text-sm text-muted">{loadError}</p>
       </div>
@@ -105,7 +105,7 @@ export function Dashboard() {
 
   if (!loaded || !filter) {
     return (
-      <div className="glass-card rounded-xl p-6 text-sm text-muted" aria-busy="true">
+      <div className="card rounded-xl p-6 text-sm text-muted" aria-busy="true">
         Loading publications
         <span className="dot-pulse" aria-hidden>
           <span />
@@ -150,7 +150,7 @@ export function Dashboard() {
             <YearChart rows={filtered} />
           </div>
 
-          <section className="glass-card space-y-4 rounded-xl p-5">
+          <section className="card space-y-4 rounded-xl p-5">
             <DownloadPanel
               index={index}
               abstracts={abstracts}

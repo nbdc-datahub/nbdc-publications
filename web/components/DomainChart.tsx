@@ -4,7 +4,7 @@ import { DOMAINS, type PubRow } from '../lib/data';
 import { domainCounts } from '../lib/filter';
 import { hidePlotGraphicsFromAt } from '../lib/plot-a11y';
 import { useChartColors } from '../lib/use-chart-colors';
-import { ChartCard, MODEBAR_STYLE, PLOT_CONFIG, Plot } from './ChartCard';
+import { ChartCard, MODEBAR_STYLE, PLOT_CONFIG, Plot, pageFont } from './ChartCard';
 
 export function DomainChart({
   rows,
@@ -73,7 +73,7 @@ export function DomainChart({
           margin: { l: 170, r: 44, t: 34, b: 40 },
           paper_bgcolor: 'rgba(0,0,0,0)',
           plot_bgcolor: 'rgba(0,0,0,0)',
-          font: { color: colors.foreground, size: 13 },
+          font: { color: colors.foreground, size: 13, family: pageFont() },
           xaxis: {
             title: { text: 'Number of Publications' },
             range: [0, max * 1.12],

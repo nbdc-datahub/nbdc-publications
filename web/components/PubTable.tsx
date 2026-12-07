@@ -47,7 +47,7 @@ export function PubTable({
         cell: ({ row }) => (
           <input
             type="checkbox"
-            className="focus-ring accent-[var(--accent)]"
+            className="accent-[var(--accent)]"
             checked={selection.has(row.original.key)}
             onChange={() => onToggle(row.original.key)}
             aria-label={`Select ${row.original.title}`}
@@ -71,7 +71,7 @@ export function PubTable({
             href={row.original.url}
             target="_blank"
             rel="noreferrer"
-            className="focus-ring text-link underline underline-offset-2"
+            className="text-link underline underline-offset-2"
           >
             {row.original.title}
           </a>
@@ -84,7 +84,7 @@ export function PubTable({
         cell: ({ row }) => (
           <button
             type="button"
-            className="focus-ring btn-ghost rounded-md px-2 py-1 text-xs"
+            className="btn-ghost rounded-md px-2 py-1 text-xs"
             onClick={() => onViewAbstract(row.original)}
             aria-label={`View abstract for ${row.original.title}`}
           >
@@ -136,12 +136,12 @@ export function PubTable({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search title, authors, journal…"
-            className="focus-ring w-64 rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+            className="w-64 rounded-md border border-muted bg-background px-3 py-1.5 text-sm placeholder:text-muted"
           />
         </label>
         <button
           type="button"
-          className="focus-ring btn-ghost rounded-md px-2 py-1.5 text-xs"
+          className="btn-ghost rounded-md px-2 py-1.5 text-xs"
           onClick={() => onSearchChange('')}
           disabled={search === ''}
         >
@@ -156,7 +156,7 @@ export function PubTable({
 
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full min-w-[54rem] border-collapse text-sm">
-          <thead className="bg-card">
+          <thead className="bg-subtle text-headings">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => {
@@ -180,7 +180,7 @@ export function PubTable({
                       {sortable ? (
                         <button
                           type="button"
-                          className="focus-ring inline-flex items-center gap-1"
+                          className="inline-flex items-center gap-1"
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -202,9 +202,7 @@ export function PubTable({
               <tr
                 key={row.id}
                 className={`border-b border-border last:border-0 ${
-                  selection.has(row.original.key)
-                    ? 'bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]'
-                    : ''
+                  selection.has(row.original.key) ? 'bg-tint' : ''
                 }`}
                 // Row click is a convenience shortcut; links, buttons and the checkbox keep
                 // their own behaviour (spec §4.3).
@@ -227,7 +225,7 @@ export function PubTable({
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <button
           type="button"
-          className="focus-ring btn-ghost rounded-md px-2 py-1"
+          className="btn-ghost rounded-md px-2 py-1"
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
@@ -238,7 +236,7 @@ export function PubTable({
         </span>
         <button
           type="button"
-          className="focus-ring btn-ghost rounded-md px-2 py-1"
+          className="btn-ghost rounded-md px-2 py-1"
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
@@ -249,7 +247,7 @@ export function PubTable({
           <select
             value={pageSize}
             onChange={(e) => table.setPageSize(Number(e.target.value))}
-            className="focus-ring rounded-md border border-border bg-card px-2 py-1"
+            className="rounded-md border border-muted bg-background px-2 py-1"
           >
             {PAGE_SIZES.map((size) => (
               <option key={size} value={size}>

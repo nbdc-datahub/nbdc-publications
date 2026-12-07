@@ -44,7 +44,7 @@ export function FilterRail({
     <div className="no-print">
       <button
         type="button"
-        className="focus-ring btn-ghost mb-3 w-full rounded-lg px-3 py-2 text-sm md:hidden"
+        className="btn-ghost mb-3 w-full rounded-lg px-3 py-2 text-sm md:hidden"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
@@ -54,7 +54,7 @@ export function FilterRail({
 
       <div
         id={panelId}
-        className={`${open ? 'block' : 'hidden'} glass-card space-y-6 rounded-xl p-5 md:block`}
+        className={`${open ? 'block' : 'hidden'} card space-y-6 rounded-xl p-5 md:block`}
       >
         <Fieldset legend="Study">
           <ul className="space-y-1">
@@ -63,7 +63,7 @@ export function FilterRail({
                 <label className="flex cursor-pointer items-center gap-2 text-sm">
                   <input
                     type="checkbox"
-                    className="focus-ring accent-[var(--accent)]"
+                    className="accent-[var(--accent)]"
                     checked={((filter.studies >> bit) & 1) === 1}
                     onChange={() => toggleStudy(bit)}
                   />
@@ -89,7 +89,7 @@ export function FilterRail({
                 <label className="flex cursor-pointer items-center gap-2 text-sm">
                   <input
                     type="checkbox"
-                    className="focus-ring accent-[var(--accent)]"
+                    className="accent-[var(--accent)]"
                     checked={selected.has(domain)}
                     onChange={() => toggleDomain(bit)}
                   />
@@ -100,7 +100,7 @@ export function FilterRail({
           </ul>
           <button
             type="button"
-            className="focus-ring btn-ghost rounded-md px-2 py-1 text-xs"
+            className="btn-ghost rounded-md px-2 py-1 text-xs"
             onClick={() => set({ domains: 0 })}
             disabled={filter.domains === 0}
           >
@@ -119,7 +119,7 @@ export function FilterRail({
               <input
                 type="radio"
                 name="matchtype"
-                className="focus-ring accent-[var(--accent)]"
+                className="accent-[var(--accent)]"
                 checked={filter.matchType === value}
                 onChange={() => set({ matchType: value })}
               />
@@ -133,7 +133,7 @@ export function FilterRail({
             <label key={key} className="flex cursor-pointer items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                className="focus-ring accent-[var(--accent)]"
+                className="accent-[var(--accent)]"
                 checked={filter.members[key]}
                 onChange={() =>
                   set({ members: { ...filter.members, [key]: !filter.members[key] } })
@@ -156,7 +156,7 @@ export function FilterRail({
             </span>
             <button
               type="button"
-              className="focus-ring btn-ghost rounded-md px-2 py-1 text-xs"
+              className="btn-ghost rounded-md px-2 py-1 text-xs"
               onClick={() => set({ yearMin: bounds.yearMin, yearMax: bounds.yearMax })}
               disabled={filter.yearMin === bounds.yearMin && filter.yearMax === bounds.yearMax}
             >
@@ -193,7 +193,7 @@ export function FilterRail({
 
         <button
           type="button"
-          className="focus-ring btn-primary w-full rounded-lg px-3 py-2 text-sm font-medium"
+          className="btn-primary w-full rounded-lg px-3 py-2 text-sm font-medium"
           onClick={onClearAll}
           disabled={!canClear}
         >

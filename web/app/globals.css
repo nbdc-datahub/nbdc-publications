@@ -4,55 +4,74 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ───────────────────────────── Design tokens ─────────────────────────────
-   Shared identity with abcd-ror (spec §5): deep near-black dark mode, glassmorphism
-   surfaces; teal accents from the NBDC Publications logo. */
+   The `nbdc` brand of the DSM design guide (DSMthemes, inst/brands/nbdc.yml over _shared.yml):
+   white pages with a teal accent and navy headings, Nord dark mode, Lato (spec §5). The comment
+   after a value names the guide's token. Text colors reach 4.5:1 on their background, and the
+   focus ring and input borders 3:1; keep that when you change one. The gradients run from the
+   fill to --accent-2, and both stops pass 4.5:1 as text on the page and under the button label. */
 :root {
-  --background: #ffffff;
-  --foreground: #0b0c0f;
-  --muted: #64748b;
-  --card: #ffffff;
-  --card-glass: rgba(255, 255, 255, 0.72);
-  --border: #e6e8ec;
-  --accent: #2a8389; /* logo teal, deepened — fills and chart marks */
-  --accent-2: #1d6b70; /* deeper teal */
-  /* Text-weight accent. --accent itself is 4.46:1 on white, just under WCAG AA for
-     body-size link text, so links use this darker step instead. */
-  --link: #135e63; /* 7.5:1 on white */
-  --ring: rgba(42, 131, 137, 0.4);
+  --background: #ffffff; /* page-bg */
+  --nav: #ffffff; /* navbar-bg */
+  --subtle: #f3f3f6; /* subtle-bg */
+  --border: #e1e1e6; /* line */
+  --foreground: #2b2d42; /* text */
+  --headings: #0c2f4d;
+  --muted: #6a6c87;
+  --nav-text: #3e415b;
+  --accent: #087b76; /* primary-fill: fills, chart marks */
+  --accent-2: #254290; /* the navy of the NBDC logo */
+  --link: #087b76; /* primary-text: links and brand-colored text, the focus ring */
+  --on-accent: #ffffff; /* on-primary: text on the fill */
+  --tint: color-mix(in srgb, var(--accent) 8%, transparent); /* primary-tint */
+  --tint-hover: color-mix(in srgb, var(--accent) 4%, transparent); /* primary-hover */
+  --tint-2: color-mix(in srgb, var(--accent-2) 8%, transparent);
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
   /* Chart-only tokens, read by Plotly through getComputedStyle (spec §5). */
   --chart-unselected: #cbd5e1;
-  --chart-grid: #e2e8f0;
+  --chart-grid: #e1e1e6;
 }
 
-.dark {
-  --background: #08090c;
-  --foreground: #f3f4f6;
-  --muted: #94a3b8;
-  --card: #111318;
-  --card-glass: rgba(20, 22, 28, 0.6);
-  --border: #232732;
-  --accent: #50abb1; /* logo teal — 6.9:1 on the dark card */
-  --accent-2: #3a9ca2;
-  --link: #7cc7cc; /* 9.6:1 on the dark card */
-  --ring: rgba(80, 171, 177, 0.45);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --chart-unselected: #3f4655;
-  --chart-grid: #232732;
+/* Screen only, so paper always gets the light tokens, whatever the reader's mode. */
+@media screen {
+  .dark {
+    --background: #2e3440;
+    --nav: #3b4252;
+    --subtle: #3b4252;
+    --border: #434c5e;
+    --foreground: #d8dee9;
+    --headings: #eceff4;
+    --muted: #a8b1be;
+    --nav-text: #e5e9f0;
+    --accent: #3fb1ab;
+    --accent-2: #7fd3ce; /* primary-text */
+    --link: #7fd3ce;
+    --on-accent: #2e3440;
+    --tint: color-mix(in srgb, var(--accent) 14%, transparent);
+    --tint-hover: color-mix(in srgb, var(--accent) 7%, transparent);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
+    --chart-unselected: #4c566a;
+    --chart-grid: #434c5e;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-card: var(--card);
+  --color-nav: var(--nav);
+  --color-subtle: var(--subtle);
   --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-headings: var(--headings);
+  --color-muted: var(--muted);
+  --color-nav-text: var(--nav-text);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-link: var(--link);
-  /* Self-hosted Geist (next/font/local via the `geist` package) — no runtime CDN. */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+  --color-tint: var(--tint);
+  --color-tint-hover: var(--tint-hover);
+  /* The brand's Lato and Roboto Mono, self-hosted by next/font at build — no runtime CDN. */
+  --font-sans: var(--font-lato), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
@@ -70,7 +89,8 @@ body {
     color 0.4s ease;
 }
 
-/* Subtle ambient gradient aura — the "tech" backdrop. Fixed, non-interactive, low opacity. */
+/* Subtle ambient gradient aura behind the page. Its tints stay within the guide's tint
+   strength, so text on the page keeps its contrast. Fixed, non-interactive. */
 body::before {
   content: '';
   position: fixed;
@@ -78,17 +98,33 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 15% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
-    radial-gradient(50rem 36rem at 100% 0%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 55%);
+    radial-gradient(60rem 40rem at 15% -10%, var(--tint), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, var(--tint-2), transparent 55%);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--headings);
+  }
+
+  /* Every focusable element shows a solid 2px ring in the brand text color, 3:1 on the page and
+     the navbar (WCAG 1.4.11). */
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
 }
 
 /* ───────────────────────────── Utilities ───────────────────────────── */
-.glass-card {
-  background: var(--card-glass);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+/* A surface on the page: the page color and a hairline border. */
+.card {
+  background: var(--background);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow);
 }
 
 .gradient-text {
@@ -100,7 +136,7 @@ body::before {
 
 .btn-primary {
   background: linear-gradient(100deg, var(--accent), var(--accent-2));
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent);
   transition:
     transform 0.18s ease,
@@ -123,20 +159,14 @@ body::before {
 /* Secondary / neutral action. */
 .btn-ghost {
   border: 1px solid var(--border);
-  background: var(--card);
+  background: var(--background);
   transition:
     border-color 0.18s ease,
     color 0.18s ease;
 }
 .btn-ghost:hover:not(:disabled) {
   border-color: var(--accent);
-  color: var(--accent);
-}
-
-.focus-ring:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--ring);
-  border-color: var(--accent);
+  color: var(--link);
 }
 
 /* ───────────────────────────── Range inputs (year filter) ─────────────────────────────
@@ -161,6 +191,10 @@ body::before {
   background: transparent;
   pointer-events: none;
 }
+/* Both inputs span the whole slider, so the focus ring goes on the focused thumb instead. */
+.range-dual input[type='range']:focus-visible {
+  outline: none;
+}
 .range-dual input[type='range']::-webkit-slider-thumb {
   appearance: none;
   pointer-events: auto;
@@ -181,11 +215,12 @@ body::before {
   background: var(--accent);
   cursor: pointer;
 }
+/* The ring sits outside the thumb's page-colored border, like the outline offset elsewhere. */
 .range-dual input[type='range']:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 3px var(--ring);
+  box-shadow: 0 0 0 2px var(--link);
 }
 .range-dual input[type='range']:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 3px var(--ring);
+  box-shadow: 0 0 0 2px var(--link);
 }
 .range-track {
   position: absolute;
@@ -213,24 +248,6 @@ body::before {
 }
 
 /* ───────────────────────────── Motion ───────────────────────────── */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @keyframes dotPulse {
   0%,
   80%,
@@ -242,13 +259,6 @@ body::before {
     opacity: 1;
     transform: scale(1);
   }
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.animate-fade-in {
-  animation: fadeIn 0.5s ease both;
 }
 
 /* Loading / "preparing download" pulsing dots. */
@@ -278,6 +288,8 @@ body::before {
   body {
     background: #fff;
     color: #000;
+    /* Paper takes the print colors at once, not through the theme transition from dark mode. */
+    transition: none;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -291,13 +303,12 @@ body::before {
   .chart-grid {
     display: block !important;
   }
-  .glass-card {
-    background: #fff !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-    border: 1px solid #d1d5db !important;
+  /* The page prints with the light tokens, but a chart keeps the colors it was drawn with;
+     flip a dark-mode chart to light ones for paper. */
+  .dark .js-plotly-plot {
+    filter: invert(1) hue-rotate(180deg);
   }
+  /* Clipped gradient text is invisible on paper — fall back to solid ink. */
   .gradient-text {
     background: none !important;
     -webkit-text-fill-color: currentColor !important;
