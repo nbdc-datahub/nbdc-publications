@@ -20,8 +20,8 @@ export interface ChartColors {
 }
 
 const FALLBACK: ChartColors = {
-  accent: '#6366f1',
-  accent2: '#8b5cf6',
+  accent: '#2a8389',
+  accent2: '#1d6b70',
   unselected: '#cbd5e1',
   foreground: '#0b0c0f',
   muted: '#64748b',

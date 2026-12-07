@@ -4,8 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ───────────────────────────── Design tokens ─────────────────────────────
-   Shared identity with abcd-ror (spec §5): indigo→violet accents, deep near-black dark
-   mode, glassmorphism surfaces. */
+   Shared identity with abcd-ror (spec §5): deep near-black dark mode, glassmorphism
+   surfaces; teal accents from the NBDC Publications logo. */
 :root {
   --background: #ffffff;
   --foreground: #0b0c0f;
@@ -13,12 +13,12 @@
   --card: #ffffff;
   --card-glass: rgba(255, 255, 255, 0.72);
   --border: #e6e8ec;
-  --accent: #6366f1; /* indigo-500 — fills and chart marks */
-  --accent-2: #8b5cf6; /* violet-500 */
-  /* Text-weight accent. --accent itself is only 3.7:1 on white, which fails WCAG AA for
+  --accent: #2a8389; /* logo teal, deepened — fills and chart marks */
+  --accent-2: #1d6b70; /* deeper teal */
+  /* Text-weight accent. --accent itself is 4.46:1 on white, just under WCAG AA for
      body-size link text, so links use this darker step instead. */
-  --link: #4338ca; /* indigo-700 — 8.6:1 on white */
-  --ring: rgba(99, 102, 241, 0.4);
+  --link: #135e63; /* 7.5:1 on white */
+  --ring: rgba(42, 131, 137, 0.4);
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
   /* Chart-only tokens, read by Plotly through getComputedStyle (spec §5). */
   --chart-unselected: #cbd5e1;
@@ -32,10 +32,10 @@
   --card: #111318;
   --card-glass: rgba(20, 22, 28, 0.6);
   --border: #232732;
-  --accent: #818cf8; /* indigo-400 */
-  --accent-2: #a78bfa; /* violet-400 */
-  --link: #a5b4fc; /* indigo-300 — 9.4:1 on the dark surface */
-  --ring: rgba(129, 140, 248, 0.45);
+  --accent: #50abb1; /* logo teal — 6.9:1 on the dark card */
+  --accent-2: #3a9ca2;
+  --link: #7cc7cc; /* 9.6:1 on the dark card */
+  --ring: rgba(80, 171, 177, 0.45);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
   --chart-unselected: #3f4655;
   --chart-grid: #232732;

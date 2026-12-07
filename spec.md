@@ -351,9 +351,10 @@ Source column order and header names MUST match the study CSVs byte-for-byte aft
 Reuses the `abcd-ror` design system (`/home/lz/Desktop/lz100/website/abcd-ror/web`) so the
 two NBDC sites read as one family:
 
-- Tailwind v4 with `@theme inline` tokens; the exact `:root` / `.dark` token block from
-  `abcd-ror/web/app/globals.css` (indigo `#6366f1` → violet `#8b5cf6` accents, near-black
-  `#08090c` dark surface, `--border`, `--muted`, `--shadow`).
+- Tailwind v4 with `@theme inline` tokens; the `:root` / `.dark` token block from
+  `abcd-ror/web/app/globals.css` (near-black `#08090c` dark surface, `--border`, `--muted`,
+  `--shadow`), except the accents: teal from this site's logo (`#50abb1`), deepened in light
+  mode for contrast (`--accent` `#2a8389`, `--link` `#135e63`).
 - `.glass-card`, `.gradient-text`, `.btn-primary`, `.focus-ring` utilities; the fixed
   ambient radial-gradient `body::before` aura.
 - Geist via `next/font/local` (the `geist` package) — no runtime CDN font.
