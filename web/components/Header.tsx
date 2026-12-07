@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import logo from './logo.png';
 import { ThemeToggle } from './ThemeToggle';
 
 export function Header() {
@@ -9,10 +11,7 @@ export function Header() {
         aria-label="Main"
       >
         <Link href="/" className="focus-ring flex items-center gap-2 font-semibold tracking-tight">
-          <span
-            aria-hidden
-            className="inline-block h-5 w-5 rounded-md bg-linear-to-br from-accent to-accent-2 shadow-sm"
-          />
+          <Image src={logo} alt="" className="h-8 w-8" priority />
           NBDC<span className="gradient-text">·</span>Publications
         </Link>
 
