@@ -368,8 +368,9 @@ the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
   light ones.
 - `.card`, `.gradient-text`, `.btn-primary`, `.btn-ghost` utilities. Gradients run from the
   fill to a second color (light: the NBDC logo's navy `#254290`; dark: the brand's text color).
-  Primary buttons are solid teal in light mode and have a gradient only in dark mode. The
-  fixed ambient radial-gradient `body::before` aura stays within the guide's tint strength.
+  Primary buttons and the slider's line are solid teal in light mode and have a gradient only in
+  dark mode. The fixed ambient radial-gradient `body::before` aura stays within the guide's
+  tint strength.
 - Lato and Roboto Mono from `web/dsm-theme/fonts/`, served with the site — no request to Google,
   neither in the browser nor at build.
 - `next-themes` class-strategy dark mode with the same `ThemeToggle`. `theme.css` sets

@@ -159,7 +159,8 @@ body::before {
 
 /* One color in light mode, where teal to navy looks like two; two shades of teal in dark. */
 @media screen {
-  .dark .btn-primary {
+  .dark .btn-primary,
+  .dark .range-fill {
     background: linear-gradient(100deg, var(--accent), var(--accent-2));
   }
 }
@@ -243,7 +244,7 @@ body::before {
   top: 0.75rem;
   height: 0.25rem;
   border-radius: 9999px;
-  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  background: var(--accent);
 }
 
 /* ───────────────────────────── Plotly mode bar ─────────────────────────────
