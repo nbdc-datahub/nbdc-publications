@@ -358,19 +358,16 @@ the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
 - The site types no brand color. Its color names in `globals.css` point to the `--dsm-*`
   variables of `theme.css`; code that can't read CSS variables takes the values from
   `tokens.json`. The colors without a counterpart in the brand stay in the site, each with its
-  reason: the gradient's second stop in light mode (the NBDC logo's navy), the chart color of
-  what a filter leaves out, and the neutral shadow.
+  reason: the chart color of what a filter leaves out, and the neutral shadow.
 
 `abcd-ror` follows the same guide with the `abcd` brand, so the two sites share one structure:
 
 - Tailwind v4 with `@theme inline` tokens. The brand's look: white pages, teal fill and links,
   navy headings; Nord dark mode. The dark colors apply on screen only, so print always gets the
   light ones.
-- `.card`, `.gradient-text`, `.btn-primary`, `.btn-ghost` utilities. Gradients run from the
-  fill to a second color (light: the NBDC logo's navy `#254290`; dark: the brand's text color).
-  Primary buttons and the slider's line are solid teal in light mode and have a gradient only in
-  dark mode. The fixed ambient radial-gradient `body::before` aura stays within the guide's
-  tint strength.
+- `.card`, `.btn-primary`, `.btn-ghost` utilities. Buttons, the slider's line and brand-colored
+  text are solid in both modes, as on the other DSM sites. The fixed ambient radial-gradient
+  `body::before` aura is the only blend, and stays within the guide's tint strength.
 - Lato and Roboto Mono from `web/dsm-theme/fonts/`, served with the site — no request to Google,
   neither in the browser nor at build.
 - `next-themes` class-strategy dark mode with the same `ThemeToggle`. `theme.css` sets
@@ -378,8 +375,7 @@ the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
 - Plotly traces MUST read their colors from the CSS tokens and re-render on theme change,
   so charts are legible in both themes; chart text uses the page font.
 
-Accessibility (the design guide's rules, WCAG 2.1 AA): text ≥ 4.5:1 (every gradient stop
-too) and focus ring, input borders and slider thumbs ≥ 3:1, in both modes; every focusable
+Accessibility (the design guide's rules, WCAG 2.1 AA): text ≥ 4.5:1 and focus ring, input borders and slider thumbs ≥ 3:1, in both modes; every focusable
 element shows a 2px solid ring in the brand text color; keyboard-operable filters, table and
 modal; no sideways scroll at 320px; the year slider has a labeled numeric fallback; charts carry a text summary for screen readers;
 color is never the sole carrier of the selected/unselected distinction in the domain chart.

@@ -16,9 +16,8 @@
    dsm-theme/, a copy from DSMthemes that `npm run theme` and every deploy update (spec §5). The
    names below are the site's own. They follow the mode by themselves, and paper is always light.
    Only colors without a counterpart in the brand have a value here. Text colors reach 4.5:1 on
-   their background, and the focus ring and input borders 3:1; keep that when you change one. The
-   gradients run from the fill to --accent-2, and both stops pass 4.5:1 as text on the page and
-   under the button label. */
+   their background, and the focus ring and input borders 3:1; keep that when you change one.
+   Buttons, lines and brand-colored text are solid, as on the other DSM sites. */
 :root {
   --background: var(--dsm-page-bg);
   --nav: var(--dsm-navbar-bg);
@@ -29,12 +28,11 @@
   --muted: var(--dsm-muted);
   --nav-text: var(--dsm-nav-text);
   --accent: var(--dsm-primary-fill); /* fills, chart marks */
-  --accent-2: #254290; /* the navy of the NBDC logo, which the theme has no variable for */
   --link: var(--dsm-primary-text); /* links and brand-colored text, the focus ring */
   --on-accent: var(--dsm-on-primary); /* text on the fill */
   --tint: var(--dsm-primary-tint);
   --tint-hover: var(--dsm-primary-hover);
-  --tint-2: color-mix(in srgb, var(--accent-2) 8%, transparent);
+  --tint-2: color-mix(in srgb, var(--link) 8%, transparent);
   /* A neutral shadow: the theme has none. */
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
   /* Chart-only tokens, read by Plotly through getComputedStyle (spec §5). */
@@ -45,7 +43,6 @@
 /* The dark side of the site's own colors. Screen only, like the theme's. */
 @media screen {
   .dark {
-    --accent-2: var(--dsm-primary-text);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
     --chart-unselected: #4c566a;
   }
@@ -61,7 +58,6 @@
   --color-muted: var(--muted);
   --color-nav-text: var(--nav-text);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
   --color-link: var(--link);
   --color-tint: var(--tint);
   --color-tint-hover: var(--tint-hover);
@@ -90,7 +86,7 @@ body {
     color 0.4s ease;
 }
 
-/* Subtle ambient gradient aura behind the page. Its tints stay within the guide's tint
+/* Subtle ambient aura behind the page. Its tints stay within the guide's tint
    strength, so text on the page keeps its contrast. Fixed, non-interactive. */
 body::before {
   content: '';
@@ -128,13 +124,6 @@ body::before {
   border: 1px solid var(--border);
 }
 
-.gradient-text {
-  background: linear-gradient(100deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -155,14 +144,6 @@ body::before {
 .btn-primary:disabled {
   opacity: 0.55;
   box-shadow: none;
-}
-
-/* One color in light mode, where teal to navy looks like two; two shades of teal in dark. */
-@media screen {
-  .dark .btn-primary,
-  .dark .range-fill {
-    background: linear-gradient(100deg, var(--accent), var(--accent-2));
-  }
 }
 
 /* Secondary / neutral action. */
@@ -316,12 +297,6 @@ body::before {
      flip a dark-mode chart to light ones for paper. */
   .dark .js-plotly-plot {
     filter: invert(1) hue-rotate(180deg);
-  }
-  /* Clipped gradient text is invisible on paper — fall back to solid ink. */
-  .gradient-text {
-    background: none !important;
-    -webkit-text-fill-color: currentColor !important;
-    color: #000 !important;
   }
   @page {
     margin: 1.4cm;

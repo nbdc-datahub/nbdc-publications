@@ -12,7 +12,7 @@ export function Header() {
       >
         <Link href="/" className="flex items-center gap-2 font-bold tracking-tight text-headings">
           <Image src={logo} alt="" className="h-8 w-8" priority />
-          NBDC<span className="gradient-text">·</span>Publications
+          NBDC<span className="text-link">·</span>Publications
         </Link>
 
         <div className="flex items-center gap-4">
