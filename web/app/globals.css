@@ -136,7 +136,7 @@ body::before {
 }
 
 .btn-primary {
-  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  background: var(--accent);
   color: var(--on-accent);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent);
   transition:
@@ -155,6 +155,13 @@ body::before {
 .btn-primary:disabled {
   opacity: 0.55;
   box-shadow: none;
+}
+
+/* One color in light mode, where teal to navy looks like two; two shades of teal in dark. */
+@media screen {
+  .dark .btn-primary {
+    background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  }
 }
 
 /* Secondary / neutral action. */
