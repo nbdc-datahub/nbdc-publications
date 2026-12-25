@@ -195,3 +195,15 @@ accessibility rules, and keep the gradient accents in the brand's colors. Spec d
 |------|---------|-----|---------|--------|
 | 11.1 | Brand tokens in `globals.css` from `nbdc.yml` + `_shared.yml` (light and Nord dark; dark on screen only, so print is always light); Lato + Roboto Mono via `next/font/google` (drop `geist`); gradients from the fill to `--accent-2` (NBDC logo navy `#254290` / `#7FD3CE`); solid cards; the page font in both charts [tdd:skip:css-only] | Both modes use the guide's tokens; every gradient stop ≥ 4.5:1 as text and under the button label; no runtime font request | - | cc:done |
 | 11.2 | Accessibility per the guide: 2px solid focus ring in the brand text color everywhere (replaces `.focus-ring`; the slider rings the focused thumb); input borders in the muted ink; table header on the subtle background; the year chart's in-bar counts in an ink with 4.5:1 on their bar; the HBCD notice becomes a named landmark [tdd:skip:a11y-audit] | Org audit (`dsm-gha-a11y_check`, run locally, since the org's workflow cannot run from this org): 0 findings on 5 pages × 2 modes; axe on the loaded dashboard: 0 violations in both modes; no sideways scroll at 320px | 11.1 | cc:done |
+
+## Phase 12: Colors and fonts from DSMthemes
+
+Requested 2026-12-25: take the `nbdc` brand's colors and fonts from the files that DSMthemes has
+for web apps, so that a brand change reaches this site at its next deploy. Visitors see no
+difference. Spec delta: §5 Design, §6, §7.
+
+| Task | Content | DoD | Depends | Status |
+|------|---------|-----|---------|--------|
+| 12.1 | `web/dsm-theme/` (the committed copy, left out of Biome) and `npm run theme` (`scripts/update-theme.mjs`: from the tag `v1`, or from `DSMTHEMES_DIR`) [tdd:skip:script-of-the-guide] | `npm run theme` writes the copy from a local folder; a `v1` without the files gives a clear message and leaves the copy as it is | - | cc:done |
+| 12.2 | `globals.css` points to `--dsm-*`; fonts from the copy instead of `next/font/google`; `themeColor` and the fallback colors of the charts from `tokens.json` [tdd:required for the fallback colors] | Computed colors of every element, hover and focus state and chart mark are the same as before in both modes; no request to another host; axe finds nothing new on `/` and `/about` | 12.1 | cc:done |
+| 12.3 | The deploy updates the copy from `v1` before lint, tests and build; a failed step gives a warning and the site builds with the committed copy [tdd:skip:ci-config] | The shell step warns and exits 0 without a token, and with a `v1` that lacks the files. Open: the secret `DSM_THEME_APP_SECRET` for this repo, and DSMthemes 1.3.0 | 12.1 | cc:done |

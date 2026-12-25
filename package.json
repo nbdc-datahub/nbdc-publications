@@ -9,7 +9,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "biome check .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "theme": "node scripts/update-theme.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.0.0",

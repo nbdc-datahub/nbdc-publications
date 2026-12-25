@@ -348,19 +348,31 @@ Source column order and header names MUST match the study CSVs byte-for-byte aft
 
 ## 5. Design
 
-Follows the DSM design guide (`DSMthemes`) with its **`nbdc` brand** (`inst/brands/nbdc.yml`
-over `_shared.yml`). `abcd-ror` follows the same guide with the `abcd` brand, so the two sites
-share one structure:
+Follows the DSM design guide (`DSMthemes`) with its **`nbdc` brand**. Colors and fonts come from
+the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
 
-- Tailwind v4 with `@theme inline` tokens; `:root` / `.dark` hold the brand's tokens: white
-  pages, teal fill and links `#087B76`, navy headings `#0C2F4D`; Nord dark mode (`#2E3440`
-  page, `#3FB1AB` fill, `#7FD3CE` text). The dark tokens apply on screen only, so print always
-  gets the light ones.
+- `web/dsm-theme/` is a committed copy, so the site builds without DSMthemes. Nobody edits it by
+  hand. `npm run theme` updates it from the tag `v1`, or from the folder in `DSMTHEMES_DIR`.
+- Every deploy updates the copy from `v1` before lint, tests and build. When that fails, the run
+  gives a warning and builds with the committed copy: a color file never blocks a data refresh.
+- The site types no brand color. Its color names in `globals.css` point to the `--dsm-*`
+  variables of `theme.css`; code that can't read CSS variables takes the values from
+  `tokens.json`. The colors without a counterpart in the brand stay in the site, each with its
+  reason: the gradient's second stop in light mode (the NBDC logo's navy), the chart color of
+  what a filter leaves out, and the neutral shadow.
+
+`abcd-ror` follows the same guide with the `abcd` brand, so the two sites share one structure:
+
+- Tailwind v4 with `@theme inline` tokens. The brand's look: white pages, teal fill and links,
+  navy headings; Nord dark mode. The dark colors apply on screen only, so print always gets the
+  light ones.
 - `.card`, `.gradient-text`, `.btn-primary`, `.btn-ghost` utilities. Gradients run from the
-  fill to a second brand color (light: the NBDC logo navy `#254290`; dark: `#7FD3CE`); the
+  fill to a second color (light: the NBDC logo's navy `#254290`; dark: the brand's text color); the
   fixed ambient radial-gradient `body::before` aura stays within the guide's tint strength.
-- Lato and Roboto Mono via `next/font/google`, downloaded at build — no runtime CDN font.
-- `next-themes` class-strategy dark mode with the same `ThemeToggle`.
+- Lato and Roboto Mono from `web/dsm-theme/fonts/`, served with the site — no request to Google,
+  neither in the browser nor at build.
+- `next-themes` class-strategy dark mode with the same `ThemeToggle`. `theme.css` sets
+  `color-scheme`, not next-themes, so paper is light.
 - Plotly traces MUST read their colors from the CSS tokens and re-render on theme change,
   so charts are legible in both themes; chart text uses the page font.
 
@@ -382,7 +394,7 @@ Responsive: filter rail collapses to a disclosure panel below `md`; charts stack
 |---------|--------|------|
 | Framework | Next.js 16 App Router, `output: 'export'` | abcd-ror is on 15; same config |
 | UI | React 19, TypeScript strict | |
-| Styling | Tailwind CSS v4 | tokens copied from abcd-ror |
+| Styling | Tailwind CSS v4 | colors and fonts from `web/dsm-theme/` (§5) |
 | Charts | `plotly.js-basic-dist-min` + `react-plotly.js/factory` | loaded via `next/dynamic`, `ssr: false` |
 | Table | `@tanstack/react-table` v8 (`useReactTable`) | v9 is beta; stay on v8 |
 | Theme | `next-themes` | |
@@ -405,7 +417,9 @@ data/portfolio.meta.json     per-study snapshot dates
 data/docs/                   per-study documentation PDFs
 scripts/prep.ts              CSVs → published artifacts
 scripts/*.test.ts            prep + validation tests
+scripts/update-theme.mjs     DSMthemes → web/dsm-theme/ (`npm run theme`)
 web/                         Next.js app (app/, components/, lib/, public/)
+web/dsm-theme/               copy of the nbdc theme from DSMthemes (committed, never edited)
 legacy/                      app_MAIN.R + the original .rds (reference only)
 .github/workflows/deploy_pages.yml
 biome.json  vitest.config.ts  package.json (root tooling)

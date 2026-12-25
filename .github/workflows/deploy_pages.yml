@@ -33,6 +33,43 @@ jobs:
       - name: Install web deps
         run: npm ci --prefix web
 
+      # Colors, fonts and logos: update web/dsm-theme from the newest 1.x of DSMthemes, which is
+      # private, so this needs a token. When a step fails, the site builds with its committed copy
+      # (spec §5), so a color file never blocks new data.
+      - name: Get a token for the site's theme
+        id: theme-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.DSM_THEME_APP_ID }}
+          private-key: ${{ secrets.DSM_THEME_APP_SECRET }}
+          owner: ucsd-dsm
+          repositories: DSMthemes
+          permission-contents: read
+
+      - name: Get DSMthemes
+        id: theme-files
+        if: steps.theme-token.outcome == 'success'
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: ucsd-dsm/DSMthemes
+          ref: v1
+          token: ${{ steps.theme-token.outputs.token }}
+          persist-credentials: false
+          sparse-checkout: inst
+          path: .dsmthemes
+
+      - name: Update the site's theme
+        env:
+          DSMTHEMES_DIR: ${{ github.workspace }}/.dsmthemes
+          FETCHED: ${{ steps.theme-files.outcome }}
+        run: |
+          if [ "$FETCHED" != success ] || ! npm run theme; then
+            echo "::warning::The theme is not updated. The site builds with its copy."
+          fi
+          rm -rf "$DSMTHEMES_DIR"
+
       - name: Lint (Biome)
         run: npm run lint
 

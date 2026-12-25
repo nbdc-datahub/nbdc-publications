@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import tokens from '../dsm-theme/nbdc/tokens.json';
 import { readChartTokens, sameColors, subscribeToThemeChange } from './use-chart-colors';
 
 const cleanups: (() => void)[] = [];
@@ -17,10 +18,16 @@ describe('readChartTokens', () => {
     expect(colors.accent).toBe('#6366f1');
   });
 
-  it('falls back to readable defaults when a token is undefined', () => {
-    const colors = readChartTokens(document.documentElement);
-    expect(colors.foreground).toBeTruthy();
-    expect(colors.grid).toBeTruthy();
+  it("falls back to the brand's light colors when a token is undefined", () => {
+    const { unselected, ...brand } = readChartTokens(document.documentElement);
+    expect(brand).toEqual({
+      accent: tokens.light['primary-fill'],
+      onAccent: tokens.light['on-primary'],
+      foreground: tokens.light.text,
+      muted: tokens.light.muted,
+      grid: tokens.light.line,
+    });
+    expect(unselected).toBeTruthy(); // the site's own color, the brand has none for it
   });
 });
 

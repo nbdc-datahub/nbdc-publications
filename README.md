@@ -78,6 +78,7 @@ Then open <http://localhost:3000>.
 | `npm test` | Vitest — the data pipeline and every pure browser helper. |
 | `npm run lint` | Biome lint + format check. |
 | `npm run format` | Applies Biome formatting. |
+| `npm run theme` | Updates `web/dsm-theme/`, see [Colors and fonts](#colors-and-fonts). |
 | `npm run typecheck --prefix web` | TypeScript, no emit. |
 
 To preview the real static export exactly as GitHub Pages serves it:
@@ -99,8 +100,21 @@ reproduces the *old* project-page layout.
 | `scripts/` | `prep.ts` (pipeline), `csv.ts` (RFC-4180 parser), `validate.ts` (schema gate) |
 | `web/lib/` | Pure logic: data format, filtering, search, selection, exports, permalinks |
 | `web/components/` | Dashboard, filter rail, charts, table, modal, downloads |
+| `web/dsm-theme/` | Colors, fonts and logos of the `nbdc` brand, copied from DSMthemes. Never edited by hand. |
 | `web/public/data/` | Generated — git-ignored, rebuilt on every deploy |
 | `legacy/` | The retired Shiny app, kept for provenance. Not run, not deployed. |
+
+### Colors and fonts
+
+They come from the `nbdc` brand of [DSMthemes](https://github.com/ucsd-dsm/DSMthemes), as a copy in
+`web/dsm-theme/`. Every deploy updates the copy from the tag `v1` before it builds, so a change of
+the brand reaches the site with the next deploy. To change a color, change it in DSMthemes.
+
+`npm run theme` updates the committed copy, which local builds use. It needs read access to
+DSMthemes, which is private. To try a version before its release, name a folder that has it:
+`DSMTHEMES_DIR=../DSMthemes npm run theme`.
+
+[`web/app/globals.css`](web/app/globals.css) points the site's color names to the theme.
 
 ---
 
@@ -239,6 +253,13 @@ The workflow pushes to `gh-pages`, but Pages must be told to serve from it:
 
 Without this the workflow goes green while the site 404s. It only needs doing once per
 repository, so it is easy to miss after a fork or a re-create.
+
+### The theme's token
+
+DSMthemes is private, so the deploy gets a token from the GitHub App `dsm-theme-app`. It needs two
+secrets in this repository: `DSM_THEME_APP_ID` and `DSM_THEME_APP_SECRET`, the app's private key.
+Without them, or when DSMthemes can't be reached, the run shows the warning *"The theme is not
+updated. The site builds with its copy."* and the site still deploys.
 
 ### The custom domain
 

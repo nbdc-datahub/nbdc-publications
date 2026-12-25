@@ -1,19 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Lato, Roboto_Mono } from 'next/font/google';
 import { Header } from '../components/Header';
 import { StudyBanner } from '../components/StudyBanner';
 import { ThemeProvider } from '../components/ThemeProvider';
+import tokens from '../dsm-theme/nbdc/tokens.json';
 import './globals.css';
-
-// The brand fonts of the DSM design guide (spec §5). next/font downloads them at build and serves
-// them with the site, so the browser never calls Google. Lato has no 500 or 600 weight.
-const lato = Lato({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-lato',
-});
-const robotoMono = Roboto_Mono({ subsets: ['latin'], variable: '--font-roboto-mono' });
 
 const SITE = 'Publications Using NBDC Data';
 const DESC =
@@ -36,14 +26,14 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#3b4252' },
+    { media: '(prefers-color-scheme: light)', color: tokens.light['navbar-bg'] },
+    { media: '(prefers-color-scheme: dark)', color: tokens.dark['navbar-bg'] },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${lato.variable} ${robotoMono.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen">
         <ThemeProvider>
           <Header />
