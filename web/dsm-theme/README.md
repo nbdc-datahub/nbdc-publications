@@ -1,7 +1,7 @@
 <!-- Written by copy.mjs of DSMthemes. Do not edit this folder by hand. -->
 # Theme: nbdc
 
-Colors, fonts and logos from DSMthemes 1.2.0, <https://github.com/ucsd-dsm/DSMthemes>.
+Colors, fonts and logos from DSMthemes 1.3.0, <https://github.com/ucsd-dsm/DSMthemes>.
 To update them, run the site's `npm run theme`, or:
 
     node <DSMthemes>/inst/web/copy.mjs --to <this folder> nbdc

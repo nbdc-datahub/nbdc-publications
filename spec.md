@@ -353,8 +353,10 @@ the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
 
 - `web/dsm-theme/` is a committed copy, so the site builds without DSMthemes. Nobody edits it by
   hand. `npm run theme` updates it from the tag `v1`, or from the folder in `DSMTHEMES_DIR`.
-- Every deploy updates the copy from `v1` before lint, tests and build. When that fails, the run
-  gives a warning and builds with the committed copy: a color file never blocks a data refresh.
+- Every deploy updates the copy from `v1` before lint, tests and build. When that fails or
+  hangs, the run gives a warning and builds with the committed copy: a color file never blocks a
+  data refresh. The job can write to the repo, so its token is not saved where the theme's script
+  could read it (`persist-credentials: false`).
 - The site types no brand color. Its color names in `globals.css` point to the `--dsm-*`
   variables of `theme.css`; code that can't read CSS variables takes the values from
   `tokens.json`. The colors without a counterpart in the brand stay in the site, each with its

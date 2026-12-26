@@ -20,6 +20,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # This job can write to the repo. Without this line, its token would sit in .git/config
+          # while the theme step runs a script from DSMthemes. No later step needs it there: the
+          # publish step gets the token as an input.
+          persist-credentials: false
 
       # Next 16 requires >=20.9.0; setup-node resolves "20" to the latest 20.x.
       - name: Setup Node 20
@@ -34,11 +39,12 @@ jobs:
         run: npm ci --prefix web
 
       # Colors, fonts and logos: update web/dsm-theme from the newest 1.x of DSMthemes, which is
-      # private, so this needs a token. When a step fails, the site builds with its committed copy
-      # (spec §5), so a color file never blocks new data.
+      # private, so this needs a token. When a step fails or hangs, the site builds with its
+      # committed copy (spec §5), so a color file never blocks new data.
       - name: Get a token for the site's theme
         id: theme-token
         continue-on-error: true
+        timeout-minutes: 5
         uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.DSM_THEME_APP_ID }}
@@ -51,6 +57,7 @@ jobs:
         id: theme-files
         if: steps.theme-token.outcome == 'success'
         continue-on-error: true
+        timeout-minutes: 5
         uses: actions/checkout@v7
         with:
           repository: ucsd-dsm/DSMthemes
