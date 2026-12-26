@@ -311,6 +311,9 @@ body::before {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    /* The initial value is `all`: the duration alone gives a transition to every element, and
+       plotly.js then measures the old place of a hover label (seen in Firefox). */
+    transition-property: none;
     scroll-behavior: auto !important;
   }
 }
