@@ -22,35 +22,37 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
     : 'No publications match the current filters.';
 
   // Each segment names its label ink, so the counts inside the bars keep 4.5:1 on the bar color
-  // (Plotly's automatic pick falls short on the dark-mode teal).
+  // (Plotly's automatic pick falls short on the dark-mode teal). The fills are solid: with a
+  // pattern, Plotly leaves out the bar's color, and the counts would stand on the pattern's lines.
+  // The two fills have 3:1 to each other, so they also differ without color. The gray one is pale
+  // on the page, so its bars have a line. `theme.node.test.ts` checks all of these colors.
   const segment = (
     key: 'yes' | 'no',
     name: string,
     color: string,
-    pattern: string,
+    lineWidth: number,
     ink: string,
   ) => ({
     type: 'bar' as const,
     name,
     x: years,
     y: counts.map((c) => c[key]),
-    text: counts.map((c) => (c[key] > 0 ? String(c[key]) : '')),
+    // A bar below 6 % of the highest one has no count: Plotly would shrink it to 3 px. The hover
+    // text and the summary have it.
+    text: counts.map((c) => (c[key] > max * 0.06 ? String(c[key]) : '')),
     textposition: 'inside' as const,
     insidetextanchor: 'middle' as const,
     insidetextfont: { color: ink },
     hovertemplate: `%{x}: %{y} ${name}<extra></extra>`,
-    marker: {
-      color,
-      pattern: { shape: pattern, fgcolor: colors.muted, size: 6, solidity: 0.3 },
-    },
+    marker: { color, line: { color: colors.muted, width: lineWidth } },
   });
 
   return (
     <ChartCard title="Publications by Year" summary={summary} empty={counts.length === 0}>
       <Plot
         data={[
-          segment('yes', 'Study member author', colors.accent, '', colors.onAccent),
-          segment('no', 'No study member author', colors.unselected, '/', colors.foreground),
+          segment('yes', 'Study member author', colors.accent, 0, colors.onAccent),
+          segment('no', 'No study member author', colors.unselected, 1, colors.foreground),
         ]}
         layout={{
           height: 400,
@@ -76,7 +78,8 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
             text: `<b>${c.total}</b>`,
             showarrow: false,
             yshift: 12,
-            font: { color: colors.foreground, size: 13 },
+            // Small enough to stay between the neighbor bars on a screen of 320 px
+            font: { color: colors.foreground, size: 12 },
           })),
           legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center' },
           modebar: MODEBAR_STYLE(colors),

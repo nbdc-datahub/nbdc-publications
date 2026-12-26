@@ -269,10 +269,14 @@ Both recompute from the currently filtered rows, so both honour the study filter
 knowing it exists.
 
 1. **Publications by Research Domain** — horizontal bar, counts per domain, descending.
-   Selected domains use the accent color, unselected use a muted gray. Subtitle: "Categories
-   are not mutually exclusive". Count labels at bar ends.
-2. **Publications by Year** — vertical bar stacked by study membership, per-segment counts
-   inside segments and a bold total above each bar.
+   Selected domains use the accent color, unselected a pale gray with a line around the bar.
+   Subtitle: "Categories are not mutually exclusive". Count labels at bar ends.
+2. **Publications by Year** — vertical bar stacked by study membership (accent color, and the
+   same gray with a line), per-segment counts inside segments and a bold total above each bar. A
+   segment below 6 % of the highest bar has no count, because nobody could read it there.
+
+Fills are solid, without a pattern: with a pattern, Plotly leaves out the fill, and the counts
+would stand on the pattern's lines.
 
 Both render side-by-side on wide viewports and stack below ~1450 px. Empty filtered set → an
 explicit "No matching records" state, not a blank canvas.
@@ -360,7 +364,8 @@ the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
 - The site types no brand color. Its color names in `globals.css` point to the `--dsm-*`
   variables of `theme.css`; code that can't read CSS variables takes the values from
   `tokens.json`. The colors without a counterpart in the brand stay in the site, each with its
-  reason: the chart color of what a filter leaves out, and the neutral shadow.
+  reason: the light gray of the charts' pale bars (the dark one is the brand's line color), and the
+  neutral shadow.
 
 `abcd-ror` follows the same guide with the `abcd` brand, so the two sites share one structure:
 
@@ -374,9 +379,10 @@ the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
 - Lato and Roboto Mono from `web/dsm-theme/fonts/`, served with the site — no request to Google,
   neither in the browser nor at build. `layout.tsx` preloads the two files of the first screen
   (Lato regular and bold, Latin), so a slow visit shows another font for a shorter time.
-- `web/lib/theme.node.test.ts` checks the copy on every deploy: the two font files are the ones
-  that the theme's CSS loads, and each pair of colors that this site puts on each other keeps its
-  contrast in both modes. A new pair of colors gets a line in that test.
+- `web/lib/theme.node.test.ts` checks the copy on every deploy: the page preloads the two font
+  files that the theme's CSS loads, and the pairs of colors that are listed there keep their
+  contrast in both modes. The test calculates with the names in `globals.css` and doesn't look at
+  the page, so a new pair of colors needs a line there.
 - `next-themes` class-strategy dark mode with the same `ThemeToggle`. `theme.css` sets
   `color-scheme`, not next-themes, so paper is light.
 - Plotly traces MUST read their colors from the CSS tokens and re-render on theme change,
@@ -385,7 +391,7 @@ the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
 Accessibility (the design guide's rules, WCAG 2.1 AA): text ≥ 4.5:1 and focus ring, input borders and slider thumbs ≥ 3:1, in both modes; every focusable
 element shows a 2px solid ring in the brand text color; keyboard-operable filters, table and
 modal; no sideways scroll at 320px; the year slider has a labeled numeric fallback; charts carry a text summary for screen readers;
-color is never the sole carrier of the selected/unselected distinction in the domain chart.
+color is never the sole carrier of a distinction in the charts: the two fills have 3:1 to each other in both modes, and only the gray one has a line.
 Each study checkbox is labelled with the study's full name for screen readers.
 
 Responsive: filter rail collapses to a disclosure panel below `md`; charts stack below

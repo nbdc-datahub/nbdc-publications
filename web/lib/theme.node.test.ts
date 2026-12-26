@@ -2,8 +2,13 @@
 // version of the theme no longer fits the site: the deploy stops, and the live site stays as it is.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { pathToFileURL } from 'node:url';
+import { preload } from 'react-dom';
+import { describe, expect, it, vi } from 'vitest';
+import RootLayout from '../app/layout';
 import tokens from '../dsm-theme/nbdc/tokens.json';
+
+vi.mock('react-dom', async (original) => ({ ...(await original<object>()), preload: vi.fn() }));
 
 const WEB = join(import.meta.dirname, '..');
 const read = (...path: string[]) => readFileSync(join(WEB, ...path), 'utf8');
@@ -16,15 +21,22 @@ describe('the fonts of the first screen', () => {
     const rules = read('dsm-theme', 'fonts', slug, `${slug}.css`).match(/@font-face \{[^}]*\}/g);
     return (rules ?? [])
       .filter((rule) => /font-style: normal;/.test(rule) && /U\+0000-00FF/.test(rule))
-      .map((rule) => `fonts/${slug}/${rule.match(/url\(([^)]+)\)/)?.[1]}`);
+      .filter((rule) => /font-weight: (400|700);/.test(rule))
+      .map((rule) => join(WEB, 'dsm-theme', 'fonts', slug, `${rule.match(/url\(([^)]+)\)/)?.[1]}`));
   });
 
-  it('are the ones that layout.tsx loads early', () => {
-    const layout = read('app', 'layout.tsx');
-    const early = [...layout.matchAll(/new URL\('\.\.\/dsm-theme\/(fonts\/[^']+)'/g)];
-    expect(early.map((found) => found[1])).toEqual(inTheme);
+  it('are the ones that the page loads early', () => {
+    RootLayout({ children: null });
+    const early = vi.mocked(preload).mock.calls;
+    expect(early.map(([file]) => file).sort()).toEqual(
+      inTheme.map((file) => pathToFileURL(file).href).sort(),
+    );
+    // without `crossOrigin`, a browser loads a font a second time for the CSS
+    for (const [, options] of early) {
+      expect(options).toEqual({ as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+    }
     expect(inTheme).toHaveLength(2);
-    expect(inTheme.filter((file) => !existsSync(join(WEB, 'dsm-theme', file)))).toEqual([]);
+    expect(inTheme.filter((file) => !existsSync(file))).toEqual([]);
   });
 });
 
@@ -98,8 +110,8 @@ const TEXT: Pair[] = [
   ['an arrow in the table head', '--muted', TABLE_HEAD],
   ['text in a selected row', '--foreground', SELECTED_ROW],
   ['a link in a selected row', '--link', SELECTED_ROW],
-  ['a button, and a number in a bar', '--on-accent', ['--accent']],
-  ['a number in a bar that is filtered out', '--foreground', ['--chart-unselected']],
+  ['a button, and a number in a teal bar', '--on-accent', ['--accent']],
+  ['a number in a gray bar', '--foreground', ['--chart-unselected']],
 ];
 
 const NOT_TEXT: Pair[] = [
@@ -110,7 +122,8 @@ const NOT_TEXT: Pair[] = [
   ['the border of an input', '--muted', PAGE],
   ['a bar, a checkbox and the slider', '--accent', PAGE],
   ['a checkbox in a selected row', '--accent', SELECTED_ROW],
-  ['the hatching of a bar that is filtered out', '--muted', PAGE],
+  ['the line around a gray bar', '--muted', PAGE],
+  ['a gray bar beside a teal one', '--chart-unselected', ['--accent']],
 ];
 
 describe.each(['light', 'dark'] as const)('the colors in %s mode', (mode) => {
@@ -127,10 +140,26 @@ describe.each(['light', 'dark'] as const)('the colors in %s mode', (mode) => {
   it.each(NOT_TEXT)('%s has 3:1', (_what, color, background) => {
     expect(ratio(color, background)).toBeGreaterThanOrEqual(3);
   });
+
+  it('a button under the mouse has 4.5:1', () => {
+    const hover = site.match(/\.btn-primary:hover[^{]*\{[^}]*filter: brightness\(([\d.]+)\);/);
+    // the filter changes the button's text as well as its fill
+    const [text, fill] = ['--on-accent', '--accent'].map((name) => {
+      const [red, green, blue] = colorOf(name, mode).map((part) => part * Number(hover?.[1]));
+      return [red, green, blue].map((part) => Math.min(255, part as number)).concat(1) as Color;
+    }) as [Color, Color];
+    expect(contrast(text, fill)).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
-// The pairs above are only true on a page of one color. Two lights behind the page once took
-// muted text down to 4.4:1, on a phone and in one corner only.
+// The pairs above are only true for solid colors. Two lights behind the page once took muted text
+// down to 4.4:1, on a phone and in one corner only.
 it('has no gradient', () => {
   expect(site).not.toMatch(/gradient\(/);
+});
+
+// With a pattern, Plotly leaves out the color of a bar, so a number in it stood on the lines of the
+// pattern: 1.6:1 in dark mode.
+it.each(['DomainChart.tsx', 'YearChart.tsx'])('%s has no pattern', (file) => {
+  expect(read('components', file)).not.toMatch(/pattern:/);
 });
