@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { preload } from 'react-dom';
 import { Header } from '../components/Header';
 import { StudyBanner } from '../components/StudyBanner';
 import { ThemeProvider } from '../components/ThemeProvider';
@@ -31,7 +32,18 @@ export const viewport: Viewport = {
   ],
 };
 
+// The two font files of the first screen. The browser asks for them along with the page, not only
+// after the CSS, so a slow visit shows another font for a shorter time. The theme's CSS loads the
+// same files, and no file is loaded twice.
+const FIRST_FONTS = [
+  new URL('../dsm-theme/fonts/lato/lato-latin-400.woff2', import.meta.url),
+  new URL('../dsm-theme/fonts/lato/lato-latin-700.woff2', import.meta.url),
+];
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  for (const font of FIRST_FONTS) {
+    preload(font.href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  }
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen">

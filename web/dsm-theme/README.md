@@ -8,6 +8,7 @@ To update them, run the site's `npm run theme`, or:
 
 An update replaces the files below. It stops when it finds any other file here.
 The fonts are under the SIL Open Font License 1.1, see `OFL.txt` in their folders.
+The names `…-latin-400.woff2` and `…-latin-700.woff2` don't change, for preload links.
 
 - `fonts/lato/OFL.txt`
 - `fonts/lato/S6u8w4BMUTPHjxsAUi-qJCY.woff2`
@@ -18,6 +19,8 @@ The fonts are under the SIL Open Font License 1.1, see `OFL.txt` in their folder
 - `fonts/lato/S6u_w4BMUTPHjxsI5wq_Gwft.woff2`
 - `fonts/lato/S6uyw4BMUTPHjx4wXg.woff2`
 - `fonts/lato/S6uyw4BMUTPHjxAwXjeu.woff2`
+- `fonts/lato/lato-latin-400.woff2`
+- `fonts/lato/lato-latin-700.woff2`
 - `fonts/lato/lato.css`
 - `fonts/roboto-mono/L0x5DF4xlVMF-BfR8bXMIjhEq3-OXg.woff2`
 - `fonts/roboto-mono/L0x5DF4xlVMF-BfR8bXMIjhFq3-OXg.woff2`
