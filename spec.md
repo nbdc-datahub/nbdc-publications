@@ -368,13 +368,15 @@ the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
   navy headings; Nord dark mode. The dark colors apply on screen only, so print always gets the
   light ones.
 - `.card`, `.btn-primary`, `.btn-ghost` utilities. Buttons, the slider's line and brand-colored
-  text are solid in both modes, as on the other DSM sites. The fixed ambient radial-gradient
-  `body::before` aura is the only blend, and stays within the guide's tint strength.
+  text are solid in both modes, as on the other DSM sites. The page behind them has one color,
+  `--dsm-page-bg`, and the site has no gradient: two lights behind the page once took muted text
+  and links below 4.5:1 on small screens.
 - Lato and Roboto Mono from `web/dsm-theme/fonts/`, served with the site — no request to Google,
   neither in the browser nor at build. `layout.tsx` preloads the two files of the first screen
   (Lato regular and bold, Latin), so a slow visit shows another font for a shorter time.
 - `web/lib/theme.node.test.ts` checks the copy on every deploy: the two font files are the ones
-  that the theme's CSS loads.
+  that the theme's CSS loads, and each pair of colors that this site puts on each other keeps its
+  contrast in both modes. A new pair of colors gets a line in that test.
 - `next-themes` class-strategy dark mode with the same `ThemeToggle`. `theme.css` sets
   `color-scheme`, not next-themes, so paper is light.
 - Plotly traces MUST read their colors from the CSS tokens and re-render on theme change,
