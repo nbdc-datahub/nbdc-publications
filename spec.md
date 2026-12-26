@@ -272,8 +272,13 @@ knowing it exists.
    Selected domains use the accent color, unselected a pale gray with a line around the bar.
    Subtitle: "Categories are not mutually exclusive". Count labels at bar ends.
 2. **Publications by Year** — vertical bar stacked by study membership (accent color, and the
-   same gray with a line), per-segment counts inside segments and a bold total above each bar. A
-   segment below 6 % of the highest bar has no count, because nobody could read it there.
+   same gray with a line), per-segment counts inside segments and a bold total above each bar.
+   - A count that would be drawn smaller than 11 px (10 px in narrow bars) is hidden. The hover text
+     and the text for screen readers have it, and a zoom into the bars shows it.
+   - When a year has less than 38 px, the counts may turn, the gap between the bars is smaller, and
+     the totals have 11 px instead of 13.
+   - A year without publications of one kind has no segment for it. (Plotly would draw the line of a
+     bar of height 0.)
 
 Fills are solid, without a pattern: with a pattern, Plotly leaves out the fill, and the counts
 would stand on the pattern's lines.

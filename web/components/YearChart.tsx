@@ -1,16 +1,33 @@
 'use client';
 
+import { useState } from 'react';
 import type { PubRow } from '../lib/data';
 import { yearCounts } from '../lib/filter';
 import { hidePlotGraphicsFromAt } from '../lib/plot-a11y';
 import { useChartColors } from '../lib/use-chart-colors';
 import { ChartCard, MODEBAR_STYLE, PLOT_CONFIG, Plot, pageFont } from './ChartCard';
 
+// Plotly shrinks the counts until each one fits into its bar. A count that would be smaller than this
+// is hidden instead; the hover text and the summary have it. After a zoom into the bars, Plotly
+// looks again. (A function, because Plotly's types don't know `uniformtext`.)
+const readable = (minsize: number) => ({ uniformtext: { mode: 'hide', minsize } });
+
 export function YearChart({ rows }: { rows: readonly PubRow[] }) {
   const colors = useChartColors();
   const counts = yearCounts(rows);
   const years = counts.map((c) => String(c.year));
   const max = Math.max(1, ...counts.map((c) => c.total));
+
+  // A count of three digits needs a bar of 30 px to stand upright at 11 px (in Firefox, which
+  // measures text wider than Chrome and Safari). When a year has less than 38 px, 30 for the bar and
+  // 8 for the gap, the counts may turn, and the bars get more of the space. In Chrome and Safari,
+  // that is just enough for nine years at 320 px. With more years, that screen shows the totals only.
+  const [width, setWidth] = useState(Number.POSITIVE_INFINITY);
+  const narrow = (width - 72) / counts.length < 38; // 72: the two margins
+  const onDraw = (_figure: unknown, graphDiv: Readonly<HTMLElement>) => {
+    hidePlotGraphicsFromAt(graphDiv);
+    setWidth(graphDiv.clientWidth);
+  };
 
   const summary = counts.length
     ? `Publications by year: ${counts
@@ -36,11 +53,11 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
     type: 'bar' as const,
     name,
     x: years,
-    y: counts.map((c) => c[key]),
-    // A bar below 6 % of the highest one has no count: Plotly would shrink it to 3 px. The hover
-    // text and the summary have it.
-    text: counts.map((c) => (c[key] > max * 0.06 ? String(c[key]) : '')),
+    // Not 0: Plotly draws a bar of height 0 when it has a line
+    y: counts.map((c) => c[key] || null),
+    text: counts.map((c) => String(c[key] || '')),
     textposition: 'inside' as const,
+    textangle: narrow ? ('auto' as const) : 0,
     insidetextanchor: 'middle' as const,
     insidetextfont: { color: ink },
     hovertemplate: `%{x}: %{y} ${name}<extra></extra>`,
@@ -57,8 +74,10 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
         layout={{
           height: 400,
           barmode: 'stack',
+          bargap: narrow ? 0.08 : 0.2,
+          ...readable(narrow ? 10 : 11),
           // t leaves a band so the hover mode bar never covers a bar total.
-          margin: { l: 56, r: 16, t: 34, b: 44 },
+          margin: { l: 56, r: narrow ? 4 : 16, t: 34, b: 44 },
           paper_bgcolor: 'rgba(0,0,0,0)',
           plot_bgcolor: 'rgba(0,0,0,0)',
           font: { color: colors.foreground, size: 13, family: pageFont() },
@@ -78,8 +97,8 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
             text: `<b>${c.total}</b>`,
             showarrow: false,
             yshift: 12,
-            // Small enough to stay between the neighbor bars on a screen of 320 px
-            font: { color: colors.foreground, size: 12 },
+            // In narrow bars, small enough to stay off the bars beside it
+            font: { color: colors.foreground, size: narrow ? 11 : 13 },
           })),
           legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center' },
           modebar: MODEBAR_STYLE(colors),
@@ -87,8 +106,8 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
         config={PLOT_CONFIG}
         style={{ width: '100%', height: '400px' }}
         useResizeHandler
-        onInitialized={(_figure, graphDiv) => hidePlotGraphicsFromAt(graphDiv)}
-        onUpdate={(_figure, graphDiv) => hidePlotGraphicsFromAt(graphDiv)}
+        onInitialized={onDraw}
+        onUpdate={onDraw}
       />
     </ChartCard>
   );
