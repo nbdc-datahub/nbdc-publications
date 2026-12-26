@@ -22,11 +22,11 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
   // measures text wider than Chrome and Safari). When a year has less than 38 px, 30 for the bar and
   // 8 for the gap, the counts may turn, and the bars get more of the space. In Chrome and Safari,
   // that is just enough for nine years at 320 px. With more years, that screen shows the totals only.
-  const [width, setWidth] = useState(Number.POSITIVE_INFINITY);
-  const narrow = (width - 72) / counts.length < 38; // 72: the two margins
+  // The state is not the width itself, or each change of the window would draw the chart again.
+  const [narrow, setNarrow] = useState(false);
   const onDraw = (_figure: unknown, graphDiv: Readonly<HTMLElement>) => {
     hidePlotGraphicsFromAt(graphDiv);
-    setWidth(graphDiv.clientWidth);
+    setNarrow((graphDiv.clientWidth - 72) / counts.length < 38); // 72: the two margins
   };
 
   const summary = counts.length
@@ -73,6 +73,8 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
         ]}
         layout={{
           height: 400,
+          // A zoom, and what the legend hides, stay until other years are shown
+          uirevision: years.join(),
           barmode: 'stack',
           bargap: narrow ? 0.08 : 0.2,
           ...readable(narrow ? 10 : 11),

@@ -277,6 +277,8 @@ knowing it exists.
      and the text for screen readers have it, and a zoom into the bars shows it.
    - When a year has less than 38 px, the counts may turn, the gap between the bars is smaller, and
      the totals have 11 px instead of 13.
+   - A zoom, and a kind hidden through the legend, stay when the window's width changes. They are
+     reset when the filter shows other years.
    - A year without publications of one kind has no segment for it. (Plotly would draw the line of a
      bar of height 0.)
 

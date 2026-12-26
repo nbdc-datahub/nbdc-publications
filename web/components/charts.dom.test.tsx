@@ -45,14 +45,42 @@ it('a domain without publications has no bar', () => {
   expect(last().data[0].x).toEqual([1, 1]);
 });
 
+const NINE_YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map((y) => row(y, 'yes'));
+
+/** The chart gets another width, as after a change of the window. */
+function at(clientWidth: number) {
+  act(() => last().onUpdate({}, { clientWidth, querySelector: () => null }));
+  const { data, layout } = last();
+  return { angles: data.map((bars: { textangle: unknown }) => bars.textangle), ...layout };
+}
+
+it('another width draws the chart again only when its form changes', () => {
+  draw(<YearChart rows={NINE_YEARS} />);
+  at(894);
+  const times = drawn.length;
+  at(814);
+  at(714);
+  expect(drawn.length).toBe(times);
+
+  at(246); // the narrow form
+  expect(drawn.length).toBe(times + 1);
+  at(286);
+  expect(drawn.length).toBe(times + 1);
+});
+
+// Plotly keeps a zoom and what the legend hides as long as `uirevision` stays the same.
+it('a zoom stays when the form changes, and goes when the years change', () => {
+  draw(<YearChart rows={NINE_YEARS} />);
+  const wide = at(894).uirevision;
+  expect(wide).toBeTruthy();
+  expect(at(246).uirevision).toBe(wide);
+
+  draw(<YearChart rows={NINE_YEARS.slice(1)} />);
+  expect(last().layout.uirevision).not.toBe(wide);
+});
+
 it('numbers too small to read are hidden, and only those in narrow bars may turn', () => {
-  const rows = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map((y) => row(y, 'yes'));
-  draw(<YearChart rows={rows} />);
-  const at = (clientWidth: number) => {
-    act(() => last().onUpdate({}, { clientWidth, querySelector: () => null }));
-    const { data, layout } = last();
-    return { angles: data.map((bars: { textangle: unknown }) => bars.textangle), ...layout };
-  };
+  draw(<YearChart rows={NINE_YEARS} />);
 
   const desktop = at(894); // a screen of 1280 px
   expect(desktop.angles).toEqual([0, 0]);
