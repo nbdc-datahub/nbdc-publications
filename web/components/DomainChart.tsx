@@ -57,11 +57,11 @@ export function DomainChart({
             marker: {
               color: present.map((d) => (isSelected(d.bit) ? colors.accent : colors.unselected)),
               // The two fills have 3:1 to each other, and only the domains excluded by the filter
-              // have a line — so the distinction survives greyscale printing and colour-vision
-              // deficiency.
+              // have a line that shows — so the distinction survives greyscale printing and
+              // colour-vision deficiency. The others have it in their own color, to be as thick.
               line: {
-                color: colors.muted,
-                width: present.map((d) => (isSelected(d.bit) ? 0 : 1)),
+                color: present.map((d) => (isSelected(d.bit) ? colors.accent : colors.muted)),
+                width: 1,
               },
             },
           },

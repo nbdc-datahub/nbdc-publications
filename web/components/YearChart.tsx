@@ -42,14 +42,9 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
   // (Plotly's automatic pick falls short on the dark-mode teal). The fills are solid: with a
   // pattern, Plotly leaves out the bar's color, and the counts would stand on the pattern's lines.
   // The two fills have 3:1 to each other, so they also differ without color. The gray one is pale
-  // on the page, so its bars have a line. `theme.node.test.ts` checks all of these colors.
-  const segment = (
-    key: 'yes' | 'no',
-    name: string,
-    color: string,
-    lineWidth: number,
-    ink: string,
-  ) => ({
+  // on the page, so its bars have a line. The teal ones have it in their own color, or they would be
+  // narrower: half of a line is outside the bar. `theme.node.test.ts` checks all of these colors.
+  const segment = (key: 'yes' | 'no', name: string, color: string, line: string, ink: string) => ({
     type: 'bar' as const,
     name,
     x: years,
@@ -61,15 +56,21 @@ export function YearChart({ rows }: { rows: readonly PubRow[] }) {
     insidetextanchor: 'middle' as const,
     insidetextfont: { color: ink },
     hovertemplate: `%{x}: %{y} ${name}<extra></extra>`,
-    marker: { color, line: { color: colors.muted, width: lineWidth } },
+    marker: { color, line: { color: line, width: 1 } },
   });
 
   return (
     <ChartCard title="Publications by Year" summary={summary} empty={counts.length === 0}>
       <Plot
         data={[
-          segment('yes', 'Study member author', colors.accent, 0, colors.onAccent),
-          segment('no', 'No study member author', colors.unselected, 1, colors.foreground),
+          segment('yes', 'Study member author', colors.accent, colors.accent, colors.onAccent),
+          segment(
+            'no',
+            'No study member author',
+            colors.unselected,
+            colors.muted,
+            colors.foreground,
+          ),
         ]}
         layout={{
           height: 400,

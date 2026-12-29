@@ -45,6 +45,21 @@ it('a domain without publications has no bar', () => {
   expect(last().data[0].x).toEqual([1, 1]);
 });
 
+// Half of a bar's line is outside the bar: without one, a teal bar is narrower than a gray one.
+it('teal bars have a line of their own color, as wide as the line of the gray ones', () => {
+  draw(<YearChart rows={[row(2020, 'yes'), row(2020, 'no')]} />);
+  const [yes, no] = last().data;
+  expect(yes.marker.line).toEqual({ color: yes.marker.color, width: no.marker.line.width });
+  expect(no.marker.line.color).not.toBe(no.marker.color);
+
+  draw(<DomainChart rows={[row(2020, 'yes', 0b11)]} selectedMask={0b10} />);
+  const { color, line } = last().data[0].marker;
+  const teal = color.indexOf(yes.marker.color);
+  expect(line.color[teal]).toBe(color[teal]);
+  expect(line.color[1 - teal]).not.toBe(color[1 - teal]);
+  expect(line.width).toBe(no.marker.line.width);
+});
+
 const NINE_YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map((y) => row(y, 'yes'));
 
 /** The chart gets another width, as after a change of the window. */
