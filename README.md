@@ -1,4 +1,4 @@
-# NBDC Publications <img src="web/components/logo.png" align="right" height="139" alt="NBDC Publications logo" />
+# NBDC Publications <img src="web/components/logo.png" align="right" height="100" alt="NBDC logo" />
 
 A static website for browsing, filtering and exporting the catalog of publications that use
 data from the NBDC studies.
