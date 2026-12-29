@@ -9,6 +9,7 @@
 // and leaves the chart one theme behind (light text on a light background).
 
 import { useEffect, useState } from 'react';
+import { light } from '../dsm-theme/nbdc/tokens.json';
 
 export interface ChartColors {
   accent: string;
@@ -20,13 +21,14 @@ export interface ChartColors {
   grid: string;
 }
 
+// The light colors, until the page's own are read
 const FALLBACK: ChartColors = {
-  accent: '#087b76',
-  onAccent: '#ffffff',
-  unselected: '#cbd5e1',
-  foreground: '#2b2d42',
-  muted: '#6a6c87',
-  grid: '#e1e1e6',
+  accent: light['primary-fill'],
+  onAccent: light['on-primary'],
+  unselected: '#cbd5e1', // --chart-unselected in globals.css: the brand has none
+  foreground: light.text,
+  muted: light.muted,
+  grid: light.line,
 };
 
 const TOKENS: Record<keyof ChartColors, string> = {

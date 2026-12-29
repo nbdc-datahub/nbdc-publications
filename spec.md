@@ -269,10 +269,21 @@ Both recompute from the currently filtered rows, so both honour the study filter
 knowing it exists.
 
 1. **Publications by Research Domain** — horizontal bar, counts per domain, descending.
-   Selected domains use the accent color, unselected use a muted gray. Subtitle: "Categories
-   are not mutually exclusive". Count labels at bar ends.
-2. **Publications by Year** — vertical bar stacked by study membership, per-segment counts
-   inside segments and a bold total above each bar.
+   Selected domains use the accent color, unselected a pale gray with a line around the bar.
+   Subtitle: "Categories are not mutually exclusive". Count labels at bar ends.
+2. **Publications by Year** — vertical bar stacked by study membership (accent color, and the
+   same gray with a line), per-segment counts inside segments and a bold total above each bar.
+   - A count that would be drawn smaller than 11 px (10 px in narrow bars) is hidden. The hover text
+     and the text for screen readers have it, and a zoom into the bars shows it.
+   - When a year has less than 38 px, the counts may turn, the gap between the bars is smaller, and
+     the totals have 11 px instead of 13.
+   - A zoom, and a kind hidden through the legend, stay when the window's width changes. They are
+     reset when the filter shows other years.
+   - A year without publications of one kind has no segment for it. (Plotly would draw the line of a
+     bar of height 0.)
+
+Fills are solid, without a pattern: with a pattern, Plotly leaves out the fill, and the counts
+would stand on the pattern's lines.
 
 Both render side-by-side on wide viewports and stack below ~1450 px. Empty filtered set → an
 explicit "No matching records" state, not a blank canvas.
@@ -348,27 +359,46 @@ Source column order and header names MUST match the study CSVs byte-for-byte aft
 
 ## 5. Design
 
-Follows the DSM design guide (`DSMthemes`) with its **`nbdc` brand** (`inst/brands/nbdc.yml`
-over `_shared.yml`). `abcd-ror` follows the same guide with the `abcd` brand, so the two sites
-share one structure:
+Follows the DSM design guide (`DSMthemes`) with its **`nbdc` brand**. Colors and fonts come from
+the files that DSMthemes generates for web apps, in `web/dsm-theme/`:
 
-- Tailwind v4 with `@theme inline` tokens; `:root` / `.dark` hold the brand's tokens: white
-  pages, teal fill and links `#087B76`, navy headings `#0C2F4D`; Nord dark mode (`#2E3440`
-  page, `#3FB1AB` fill, `#7FD3CE` text). The dark tokens apply on screen only, so print always
-  gets the light ones.
-- `.card`, `.gradient-text`, `.btn-primary`, `.btn-ghost` utilities. Gradients run from the
-  fill to a second brand color (light: the NBDC logo navy `#254290`; dark: `#7FD3CE`); the
-  fixed ambient radial-gradient `body::before` aura stays within the guide's tint strength.
-- Lato and Roboto Mono via `next/font/google`, downloaded at build — no runtime CDN font.
-- `next-themes` class-strategy dark mode with the same `ThemeToggle`.
+- `web/dsm-theme/` is a committed copy, so the site builds without DSMthemes. Nobody edits it by
+  hand. `npm run theme` updates it from the tag `v1`, or from the folder in `DSMTHEMES_DIR`.
+- Every deploy updates the copy from `v1` and tries the tests and the build with it. When any of
+  that fails or hangs, the run gives a warning and builds with the committed copy: a color file
+  never blocks a data refresh. The job can write to the repo, so its token is not saved where the
+  theme's script could read it (`persist-credentials: false`).
+- The site types no brand color. Its color names in `globals.css` point to the `--dsm-*`
+  variables of `theme.css`; code that can't read CSS variables takes the values from
+  `tokens.json`. The colors without a counterpart in the brand stay in the site, each with its
+  reason: the light gray of the charts' pale bars (the dark one is the brand's line color), and the
+  neutral shadow.
+
+`abcd-ror` follows the same guide with the `abcd` brand, so the two sites share one structure:
+
+- Tailwind v4 with `@theme inline` tokens. The brand's look: white pages, teal fill and links,
+  navy headings; Nord dark mode. The dark colors apply on screen only, so print always gets the
+  light ones.
+- `.card`, `.btn-primary`, `.btn-ghost` utilities. Buttons, the slider's line and brand-colored
+  text are solid in both modes, as on the other DSM sites. The page behind them has one color,
+  `--dsm-page-bg`, and the site has no gradient: two lights behind the page once took muted text
+  and links below 4.5:1 on small screens.
+- Lato and Roboto Mono from `web/dsm-theme/fonts/`, served with the site — no request to Google,
+  neither in the browser nor at build. `layout.tsx` preloads the two files of the first screen
+  (Lato regular and bold, Latin), so a slow visit shows another font for a shorter time.
+- `web/lib/theme.node.test.ts` checks the copy on every deploy: the page preloads the two font
+  files that the theme's CSS loads, and the pairs of colors that are listed there keep their
+  contrast in both modes. The test calculates with the names in `globals.css` and doesn't look at
+  the page, so a new pair of colors needs a line there.
+- `next-themes` class-strategy dark mode with the same `ThemeToggle`. `theme.css` sets
+  `color-scheme`, not next-themes, so paper is light.
 - Plotly traces MUST read their colors from the CSS tokens and re-render on theme change,
   so charts are legible in both themes; chart text uses the page font.
 
-Accessibility (the design guide's rules, WCAG 2.1 AA): text ≥ 4.5:1 (every gradient stop
-too) and focus ring, input borders and slider thumbs ≥ 3:1, in both modes; every focusable
+Accessibility (the design guide's rules, WCAG 2.1 AA): text ≥ 4.5:1 and focus ring, input borders and slider thumbs ≥ 3:1, in both modes; every focusable
 element shows a 2px solid ring in the brand text color; keyboard-operable filters, table and
 modal; no sideways scroll at 320px; the year slider has a labeled numeric fallback; charts carry a text summary for screen readers;
-color is never the sole carrier of the selected/unselected distinction in the domain chart.
+color is never the sole carrier of a distinction in the charts: the two fills have 3:1 to each other in both modes, and only the gray one has a line.
 Each study checkbox is labelled with the study's full name for screen readers.
 
 Responsive: filter rail collapses to a disclosure panel below `md`; charts stack below
@@ -382,7 +412,7 @@ Responsive: filter rail collapses to a disclosure panel below `md`; charts stack
 |---------|--------|------|
 | Framework | Next.js 16 App Router, `output: 'export'` | abcd-ror is on 15; same config |
 | UI | React 19, TypeScript strict | |
-| Styling | Tailwind CSS v4 | tokens copied from abcd-ror |
+| Styling | Tailwind CSS v4 | colors and fonts from `web/dsm-theme/` (§5) |
 | Charts | `plotly.js-basic-dist-min` + `react-plotly.js/factory` | loaded via `next/dynamic`, `ssr: false` |
 | Table | `@tanstack/react-table` v8 (`useReactTable`) | v9 is beta; stay on v8 |
 | Theme | `next-themes` | |
@@ -405,7 +435,9 @@ data/portfolio.meta.json     per-study snapshot dates
 data/docs/                   per-study documentation PDFs
 scripts/prep.ts              CSVs → published artifacts
 scripts/*.test.ts            prep + validation tests
+scripts/update-theme.mjs     DSMthemes → web/dsm-theme/ (`npm run theme`)
 web/                         Next.js app (app/, components/, lib/, public/)
+web/dsm-theme/               copy of the nbdc theme from DSMthemes (committed, never edited)
 legacy/                      app_MAIN.R + the original .rds (reference only)
 .github/workflows/deploy_pages.yml
 biome.json  vitest.config.ts  package.json (root tooling)

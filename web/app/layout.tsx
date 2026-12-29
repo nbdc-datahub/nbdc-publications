@@ -1,19 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Lato, Roboto_Mono } from 'next/font/google';
+import { preload } from 'react-dom';
 import { Header } from '../components/Header';
 import { StudyBanner } from '../components/StudyBanner';
 import { ThemeProvider } from '../components/ThemeProvider';
+import tokens from '../dsm-theme/nbdc/tokens.json';
 import './globals.css';
-
-// The brand fonts of the DSM design guide (spec §5). next/font downloads them at build and serves
-// them with the site, so the browser never calls Google. Lato has no 500 or 600 weight.
-const lato = Lato({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-lato',
-});
-const robotoMono = Roboto_Mono({ subsets: ['latin'], variable: '--font-roboto-mono' });
 
 const SITE = 'Publications Using NBDC Data';
 const DESC =
@@ -36,14 +27,25 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#3b4252' },
+    { media: '(prefers-color-scheme: light)', color: tokens.light['navbar-bg'] },
+    { media: '(prefers-color-scheme: dark)', color: tokens.dark['navbar-bg'] },
   ],
 };
 
+// The two font files of the first screen. The browser asks for them along with the page, not only
+// after the CSS, so a slow visit shows another font for a shorter time. The theme's CSS loads the
+// same files, and no file is loaded twice.
+const FIRST_FONTS = [
+  new URL('../dsm-theme/fonts/lato/lato-latin-400.woff2', import.meta.url),
+  new URL('../dsm-theme/fonts/lato/lato-latin-700.woff2', import.meta.url),
+];
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  for (const font of FIRST_FONTS) {
+    preload(font.href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  }
   return (
-    <html lang="en" className={`${lato.variable} ${robotoMono.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen">
         <ThemeProvider>
           <Header />

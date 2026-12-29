@@ -56,13 +56,12 @@ export function DomainChart({
             hovertemplate: '%{y}: %{x} publications<extra></extra>',
             marker: {
               color: present.map((d) => (isSelected(d.bit) ? colors.accent : colors.unselected)),
-              // Hatching, not just colour, marks the domains excluded by the filter — so the
-              // distinction survives greyscale printing and colour-vision deficiency.
-              pattern: {
-                shape: present.map((d) => (isSelected(d.bit) ? '' : '/')),
-                fgcolor: colors.muted,
-                size: 6,
-                solidity: 0.35,
+              // The two fills have 3:1 to each other, and only the domains excluded by the filter
+              // have a line — so the distinction survives greyscale printing and colour-vision
+              // deficiency.
+              line: {
+                color: colors.muted,
+                width: present.map((d) => (isSelected(d.bit) ? 0 : 1)),
               },
             },
           },

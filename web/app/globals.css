@@ -1,56 +1,50 @@
 @import 'tailwindcss';
+@import '../dsm-theme/nbdc/theme.css';
 
-/* Dark mode driven by next-themes (class strategy). */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* ───────────────────────────── Design tokens ─────────────────────────────
-   The `nbdc` brand of the DSM design guide (DSMthemes, inst/brands/nbdc.yml over _shared.yml):
-   white pages with a teal accent and navy headings, Nord dark mode, Lato (spec §5). The comment
-   after a value names the guide's token. Text colors reach 4.5:1 on their background, and the
-   focus ring and input borders 3:1; keep that when you change one. The gradients run from the
-   fill to --accent-2, and both stops pass 4.5:1 as text on the page and under the button label. */
-:root {
-  --background: #ffffff; /* page-bg */
-  --nav: #ffffff; /* navbar-bg */
-  --subtle: #f3f3f6; /* subtle-bg */
-  --border: #e1e1e6; /* line */
-  --foreground: #2b2d42; /* text */
-  --headings: #0c2f4d;
-  --muted: #6a6c87;
-  --nav-text: #3e415b;
-  --accent: #087b76; /* primary-fill: fills, chart marks */
-  --accent-2: #254290; /* the navy of the NBDC logo */
-  --link: #087b76; /* primary-text: links and brand-colored text, the focus ring */
-  --on-accent: #ffffff; /* on-primary: text on the fill */
-  --tint: color-mix(in srgb, var(--accent) 8%, transparent); /* primary-tint */
-  --tint-hover: color-mix(in srgb, var(--accent) 4%, transparent); /* primary-hover */
-  --tint-2: color-mix(in srgb, var(--accent-2) 8%, transparent);
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
-  /* Chart-only tokens, read by Plotly through getComputedStyle (spec §5). */
-  --chart-unselected: #cbd5e1;
-  --chart-grid: #e1e1e6;
+/* Dark mode driven by next-themes (class strategy). On screen only, as the theme's dark colors
+   are. */
+@custom-variant dark {
+  @media screen {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
 }
 
-/* Screen only, so paper always gets the light tokens, whatever the reader's mode. */
+/* ───────────────────────────── Design tokens ─────────────────────────────
+   Colors and fonts come from the `nbdc` brand of the DSM design guide: the --dsm-* variables of
+   dsm-theme/, a copy from DSMthemes that `npm run theme` and every deploy update (spec §5). The
+   names below are the site's own. They follow the mode by themselves, and paper is always light.
+   Only colors without a counterpart in the brand have a value here. Text colors reach 4.5:1 on
+   their background, and the focus ring and input borders 3:1; keep that when you change one.
+   Buttons, lines and brand-colored text are solid, as on the other DSM sites. */
+:root {
+  --background: var(--dsm-page-bg);
+  --nav: var(--dsm-navbar-bg);
+  --subtle: var(--dsm-subtle-bg);
+  --border: var(--dsm-line);
+  --foreground: var(--dsm-text);
+  --headings: var(--dsm-headings);
+  --muted: var(--dsm-muted);
+  --nav-text: var(--dsm-nav-text);
+  --accent: var(--dsm-primary-fill); /* fills, chart marks */
+  --link: var(--dsm-primary-text); /* links and brand-colored text, the focus ring */
+  --on-accent: var(--dsm-on-primary); /* text on the fill */
+  --tint: var(--dsm-primary-tint);
+  --tint-hover: var(--dsm-primary-hover);
+  /* A neutral shadow: the theme has none. */
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+  /* Chart-only tokens, read by Plotly through getComputedStyle (spec §5). */
+  /* The gray bars: 3:1 to the teal ones, so the two also differ without color. */
+  --chart-unselected: #cbd5e1; /* a gray that the theme doesn't have */
+  --chart-grid: var(--dsm-line);
+}
+
+/* The dark side of the site's own colors. Screen only, like the theme's. */
 @media screen {
   .dark {
-    --background: #2e3440;
-    --nav: #3b4252;
-    --subtle: #3b4252;
-    --border: #434c5e;
-    --foreground: #d8dee9;
-    --headings: #eceff4;
-    --muted: #a8b1be;
-    --nav-text: #e5e9f0;
-    --accent: #3fb1ab;
-    --accent-2: #7fd3ce; /* primary-text */
-    --link: #7fd3ce;
-    --on-accent: #2e3440;
-    --tint: color-mix(in srgb, var(--accent) 14%, transparent);
-    --tint-hover: color-mix(in srgb, var(--accent) 7%, transparent);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.45);
-    --chart-unselected: #4c566a;
-    --chart-grid: #434c5e;
+    --chart-unselected: var(--dsm-line);
   }
 }
 
@@ -64,18 +58,21 @@
   --color-muted: var(--muted);
   --color-nav-text: var(--nav-text);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
   --color-link: var(--link);
   --color-tint: var(--tint);
   --color-tint-hover: var(--tint-hover);
-  /* The brand's Lato and Roboto Mono, self-hosted by next/font at build — no runtime CDN. */
-  --font-sans: var(--font-lato), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    sans-serif;
-  --font-mono: var(--font-roboto-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The brand's Lato and Roboto Mono, served with the site — no runtime CDN. The other fonts are
+     for characters that Lato lacks: the arrows, and the moon on the theme button. */
+  --font-sans: 'Arrows', var(--dsm-font-base), ui-sans-serif, system-ui;
+  --font-mono: var(--dsm-font-code);
 }
 
-html {
-  color-scheme: light dark;
+/* The arrows of the table's sort buttons, bold enough beside Lato. The theme's font list ends in
+   sans-serif, which has thin ones on a Mac. */
+@font-face {
+  font-family: 'Arrows';
+  src: local('Arial');
+  unicode-range: U+2190-21FF;
 }
 
 body {
@@ -87,19 +84,6 @@ body {
   transition:
     background-color 0.4s ease,
     color 0.4s ease;
-}
-
-/* Subtle ambient gradient aura behind the page. Its tints stay within the guide's tint
-   strength, so text on the page keeps its contrast. Fixed, non-interactive. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60rem 40rem at 15% -10%, var(--tint), transparent 60%),
-    radial-gradient(50rem 36rem at 100% 0%, var(--tint-2), transparent 55%);
 }
 
 @layer base {
@@ -127,15 +111,8 @@ body::before {
   border: 1px solid var(--border);
 }
 
-.gradient-text {
-  background: linear-gradient(100deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .btn-primary {
-  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  background: var(--accent);
   color: var(--on-accent);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent);
   transition:
@@ -235,7 +212,7 @@ body::before {
   top: 0.75rem;
   height: 0.25rem;
   border-radius: 9999px;
-  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  background: var(--accent);
 }
 
 /* ───────────────────────────── Plotly mode bar ─────────────────────────────
@@ -293,9 +270,6 @@ body::before {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  body::before {
-    display: none !important;
-  }
   main {
     max-width: none;
     padding: 0;
@@ -307,12 +281,6 @@ body::before {
      flip a dark-mode chart to light ones for paper. */
   .dark .js-plotly-plot {
     filter: invert(1) hue-rotate(180deg);
-  }
-  /* Clipped gradient text is invisible on paper — fall back to solid ink. */
-  .gradient-text {
-    background: none !important;
-    -webkit-text-fill-color: currentColor !important;
-    color: #000 !important;
   }
   @page {
     margin: 1.4cm;
@@ -327,6 +295,9 @@ body::before {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    /* The initial value is `all`: the duration alone gives a transition to every element, and
+       plotly.js then measures the old place of a hover label (seen in Firefox). */
+    transition-property: none;
     scroll-behavior: auto !important;
   }
 }
