@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+// A PNG of dsm-theme/nbdc/logos/nbdc-mark-color.svg, which is blank in Firefox.
 import logo from './logo.png';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -11,7 +12,7 @@ export function Header() {
         aria-label="Main"
       >
         <Link href="/" className="flex items-center gap-2 font-bold tracking-tight text-headings">
-          <Image src={logo} alt="" className="h-8 w-8" priority />
+          <Image src={logo} alt="" className="h-8 w-auto" priority />
           NBDC<span className="text-link">·</span>Publications
         </Link>
 

@@ -3,6 +3,7 @@ import { preload } from 'react-dom';
 import { Header } from '../components/Header';
 import { StudyBanner } from '../components/StudyBanner';
 import { ThemeProvider } from '../components/ThemeProvider';
+import favicon from '../dsm-theme/nbdc/favicon.png';
 import tokens from '../dsm-theme/nbdc/tokens.json';
 import './globals.css';
 
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
   title: { default: SITE, template: '%s — NBDC Publications' },
   description: DESC,
   applicationName: 'NBDC Publications',
+  icons: { icon: favicon.src },
   openGraph: { title: SITE, description: DESC, type: 'website', url: '/' },
   robots: { index: true, follow: true },
 };
