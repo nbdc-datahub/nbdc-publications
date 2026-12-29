@@ -1,5 +1,5 @@
 // Each deploy updates web/dsm-theme (spec §5) before it runs the tests, so these say when a new
-// version of the theme no longer fits the site: the deploy stops, and the live site stays as it is.
+// version of the theme no longer fits the site: the deploy then goes back to the committed copy.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';

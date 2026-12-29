@@ -258,8 +258,9 @@ repository, so it is easy to miss after a fork or a re-create.
 
 DSMthemes is private, so the deploy gets a token from the GitHub App `dsm-theme-app`. It needs two
 secrets in this repository: `DSM_THEME_APP_ID` and `DSM_THEME_APP_SECRET`, the app's private key.
-Without them, or when DSMthemes can't be reached, the run shows the warning *"The theme is not
-updated. The site builds with its copy."* and the site still deploys.
+Without them, when DSMthemes can't be reached, or when the site fails its tests or its build with the
+new theme, the run shows the warning *"The theme is not updated. The site builds with its copy."* and
+the site still deploys. The step's log says which of these it was.
 
 ### The custom domain
 

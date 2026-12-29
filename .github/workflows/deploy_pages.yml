@@ -39,8 +39,9 @@ jobs:
         run: npm ci --prefix web
 
       # Colors, fonts and logos: update web/dsm-theme from the newest 1.x of DSMthemes, which is
-      # private, so this needs a token. When a step fails or hangs, the site builds with its
-      # committed copy (spec §5), so a color file never blocks new data.
+      # private, so this needs a token. When a step fails or hangs, or when the site doesn't pass its
+      # tests or build with the new files, it builds with its committed copy (spec §5), so a color
+      # file never blocks new data.
       - name: Get a token for the site's theme
         id: theme-token
         continue-on-error: true
@@ -71,8 +72,19 @@ jobs:
         env:
           DSMTHEMES_DIR: ${{ github.workspace }}/.dsmthemes
           FETCHED: ${{ steps.theme-files.outcome }}
+          NEXT_PUBLIC_BASE_PATH: ''
+          NEXT_PUBLIC_SITE_URL: https://pubs.nbdc-datahub.org
         run: |
-          if [ "$FETCHED" != success ] || ! npm run theme; then
+          try_theme() {
+            [ "$FETCHED" = success ] &&
+              timeout -k 10 300 npm run theme &&
+              timeout -k 10 300 npm test &&
+              timeout -k 10 300 npm run prep &&
+              timeout -k 10 300 npm run build --prefix web
+          }
+          if ! try_theme; then
+            git clean -fdq web/dsm-theme
+            git checkout -q -- web/dsm-theme
             echo "::warning::The theme is not updated. The site builds with its copy."
           fi
           rm -rf "$DSMTHEMES_DIR"
